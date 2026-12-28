@@ -606,8 +606,10 @@
       will-change: transform;
     }
     .hero-name .accent-outline {
-      color: transparent;
-      -webkit-text-stroke: 2px var(--ink);
+      color: var(--bg);
+      -webkit-text-stroke: 3.5px var(--ink);
+      paint-order: stroke fill;
+      -webkit-font-smoothing: antialiased;
       transition: color 0.3s ease, -webkit-text-stroke-color 0.3s ease;
     }
     .hero-name:hover .accent-outline {
@@ -1126,7 +1128,7 @@
     .deck-stack {
       position: relative;
       height: 310px;
-      perspective: 1100px;
+      perspective: 1200px;
     }
     .exp-card {
       position: absolute;
@@ -1140,11 +1142,81 @@
       flex-direction: column;
       justify-content: space-between;
       cursor: pointer;
-      transform-origin: center bottom;
-      transition: transform 0.55s var(--ease-out-expo), opacity 0.45s ease, border-color 0.25s ease;
+      overflow: hidden;
+      transform-origin: center 80%;
+      transition:
+        transform 0.65s var(--ease-out-expo),
+        opacity 0.48s var(--ease-snappy),
+        border-color 0.25s ease,
+        box-shadow 0.35s ease;
+      will-change: transform, opacity;
+    }
+    .exp-card::before {
+      content: "";
+      position: absolute;
+      inset: -45%;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--cx, 50%) var(--cy, 50%), rgba(212, 240, 68, 0.16), transparent 45%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    html[data-theme="day"] .exp-card::before {
+      background: radial-gradient(circle at var(--cx, 50%) var(--cy, 50%), rgba(25, 77, 52, 0.1), transparent 45%);
+    }
+    .exp-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 60%;
+      height: 100%;
+      pointer-events: none;
+      background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.14) 50%, transparent 100%);
+      transform: skewX(-18deg);
     }
     .exp-card.is-front {
       border-color: var(--lime);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.52);
+    }
+    html[data-theme="day"] .exp-card.is-front {
+      box-shadow: 0 28px 70px rgba(17, 27, 21, 0.18);
+    }
+    .exp-card.is-front:hover::before { opacity: 1; }
+    .exp-card.is-front.sheen::after {
+      animation: cardSheen 0.85s var(--ease-out-expo) forwards;
+    }
+    .exp-card.is-peeling {
+      animation: cardPeel 0.52s var(--ease-out-expo) forwards;
+      pointer-events: none;
+    }
+    .exp-card.is-tilting {
+      transition: border-color 0.25s ease, box-shadow 0.35s ease, transform 0.12s ease-out;
+    }
+    @keyframes cardSheen {
+      from { left: -130%; }
+      to { left: 165%; }
+    }
+    @keyframes cardPeel {
+      0%   { transform: translate3d(0, 0, 0) rotate(0deg) rotateY(0deg); opacity: 1; }
+      45%  { transform: translate3d(135px, -26px, 50px) rotate(13deg) rotateY(-18deg) scale(1.02); opacity: 0.92; }
+      100% { transform: translate3d(42px, 30px, -165px) rotate(6.6deg) scale(0.95); opacity: 0.35; }
+    }
+    @keyframes dossierIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes cursorBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .term-caret {
+      display: inline-block;
+      width: 7px;
+      height: 13px;
+      margin-left: 2px;
+      vertical-align: -2px;
+      background: #d4f044;
+      animation: cursorBlink 0.72s steps(1, end) infinite;
     }
     .exp-card-top {
       display: flex;
@@ -1154,6 +1226,8 @@
       font-size: 11px;
       color: var(--ink-muted);
       letter-spacing: 0.08em;
+      position: relative;
+      z-index: 1;
     }
     .exp-period {
       color: var(--clay);
@@ -1166,16 +1240,22 @@
       letter-spacing: -0.035em;
       line-height: 1.08;
       margin-top: 10px;
+      position: relative;
+      z-index: 1;
     }
     .exp-org {
       font-size: 14px;
       color: var(--ink-soft);
       margin-top: 6px;
+      position: relative;
+      z-index: 1;
     }
     .exp-card-bottom {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
+      position: relative;
+      z-index: 1;
     }
     .deck-controls {
       display: flex;
@@ -1205,6 +1285,7 @@
       background: var(--lime);
       color: var(--lime-ink);
       border-color: transparent;
+      transform: scale(1.06);
     }
 
     .exp-dossier {
@@ -1219,6 +1300,9 @@
       border: 1px solid var(--line);
       backdrop-filter: blur(12px);
     }
+    .dossier-anim {
+      animation: dossierIn 0.42s var(--ease-out-expo) both;
+    }
     .dossier-bullets {
       list-style: none;
       margin-top: 14px;
@@ -1232,7 +1316,11 @@
       font-size: 14px;
       color: var(--ink-soft);
       line-height: 1.5;
+      animation: dossierIn 0.44s var(--ease-out-expo) both;
     }
+    .dossier-bullets li:nth-child(1) { animation-delay: 0.05s; }
+    .dossier-bullets li:nth-child(2) { animation-delay: 0.13s; }
+    .dossier-bullets li:nth-child(3) { animation-delay: 0.21s; }
     .dossier-bullets li::before {
       content: "→";
       position: absolute;
@@ -2610,7 +2698,10 @@
         counterFill.style.width = `${((currentScene + 1) / total) * 100}%`;
         if (!silent) sfx.whoosh();
         if (currentScene === 4) resizeSkillsCanvas();
-        if (currentScene === 5) setTimeout(() => document.getElementById('term-input')?.focus({ preventScroll: true }), 420);
+        if (currentScene === 5) {
+          if (typeof runTermWelcomeOnce === 'function') runTermWelcomeOnce();
+          setTimeout(() => document.getElementById('term-input')?.focus({ preventScroll: true }), 420);
+        }
       }
 
       document.querySelectorAll('[data-go]').forEach((el) => {
@@ -3178,62 +3269,143 @@
       ];
 
       let activeExp = 0;
+      let isHoveringDeck = false;
       const deckEl = document.getElementById('exp-deck');
       const eraDotsEl = document.getElementById('era-dots');
+      const cardEls = [];
+      const dotEls = [];
 
-      function renderDeck() {
-        deckEl.innerHTML = '';
-        eraDotsEl.innerHTML = '';
+      function positionDeck(peelIdx = -1) {
         experiences.forEach((ex, i) => {
           const offset = (i - activeExp + experiences.length) % experiences.length;
-          const card = document.createElement('div');
-          card.className = 'exp-card' + (offset === 0 ? ' is-front' : '');
-          const tx = offset * 14;
-          const ty = offset * 10;
+          const card = cardEls[i];
+          const spread = isHoveringDeck ? 1.38 : 1;
+          const tx = offset * 14 * spread;
+          const ty = offset * 10 * spread;
           const tz = -offset * 55;
-          const rot = offset === 0 ? 0 : offset * 2.2;
-          card.style.transform = `translate3d(${tx}px, ${ty}px, ${tz}px) rotate(${rot}deg)`;
-          card.style.zIndex = experiences.length - offset;
-          card.style.opacity = offset > 2 ? 0.35 : 1 - offset * 0.16;
-          card.innerHTML = `
-            <div>
-              <div class="exp-card-top"><span>ROLE ${ex.code} · ${ex.place}</span><span class="exp-period">${ex.period}</span></div>
-              <h3>${ex.title}</h3>
-              <div class="exp-org">${ex.org}</div>
-            </div>
-            <div class="exp-card-bottom">
-              ${ex.tags.map((t) => `<span class="chip ${offset === 0 ? 'hot' : ''}">${t}</span>`).join('')}
-            </div>
-          `;
-          card.addEventListener('click', () => {
-            activeExp = offset === 0 ? (activeExp + 1) % experiences.length : i;
-            sfx.click();
-            renderDeck();
-          });
-          deckEl.appendChild(card);
+          const rot = offset === 0 ? 0 : offset * (isHoveringDeck ? 3.4 : 2.2);
 
-          const dot = document.createElement('button');
-          dot.className = 'era-dot' + (i === activeExp ? ' is-active' : '');
-          dot.textContent = ex.code;
-          dot.addEventListener('click', () => {
-            activeExp = i;
-            sfx.click();
-            renderDeck();
+          card.classList.remove('is-peeling', 'sheen', 'is-tilting');
+          if (i === peelIdx) {
+            void card.offsetWidth;
+            card.classList.add('is-peeling');
+            card.style.zIndex = experiences.length + 1;
+          } else {
+            card.style.transform = `translate3d(${tx}px, ${ty}px, ${tz}px) rotate(${rot}deg)`;
+            card.style.zIndex = experiences.length - offset;
+            card.style.opacity = offset > 2 ? 0.35 : 1 - offset * 0.16;
+          }
+
+          card.classList.toggle('is-front', offset === 0);
+          if (offset === 0 && peelIdx !== -1) {
+            void card.offsetWidth;
+            card.classList.add('sheen');
+          }
+          card.querySelectorAll('.chip').forEach((chip) => {
+            chip.classList.toggle('hot', offset === 0);
           });
-          eraDotsEl.appendChild(dot);
+          dotEls[i].classList.toggle('is-active', i === activeExp);
         });
-
-        const cur = experiences[activeExp];
-        document.getElementById('dossier-meta').textContent = `ROLE ${cur.code} · ${cur.place.toUpperCase()}`;
-        document.getElementById('dossier-title').textContent = cur.title;
-        document.getElementById('dossier-org').textContent = `${cur.org} · ${cur.period}`;
-        document.getElementById('dossier-bullets').innerHTML = cur.bullets.map((b) => `<li>${b}</li>`).join('');
       }
-      renderDeck();
+
+      function updateDossier(animate = true) {
+        const cur = experiences[activeExp];
+        const metaEl = document.getElementById('dossier-meta');
+        const titleEl = document.getElementById('dossier-title');
+        const orgEl = document.getElementById('dossier-org');
+        const bulletsEl = document.getElementById('dossier-bullets');
+
+        metaEl.textContent = `ROLE ${cur.code} · ${cur.place.toUpperCase()}`;
+        titleEl.textContent = cur.title;
+        orgEl.textContent = `${cur.org} · ${cur.period}`;
+        bulletsEl.innerHTML = cur.bullets.map((b) => `<li>${b}</li>`).join('');
+
+        if (animate) {
+          [metaEl, titleEl, orgEl].forEach((el) => {
+            el.classList.remove('dossier-anim');
+            void el.offsetWidth;
+            el.classList.add('dossier-anim');
+          });
+        }
+      }
+
+      function switchExp(nextIdx) {
+        if (nextIdx === activeExp) return;
+        const prevIdx = activeExp;
+        activeExp = nextIdx;
+        sfx.whoosh();
+        positionDeck(prevIdx);
+        updateDossier(true);
+        setTimeout(() => {
+          const peeled = cardEls[prevIdx];
+          if (peeled) {
+            peeled.classList.remove('is-peeling');
+            const offset = (prevIdx - activeExp + experiences.length) % experiences.length;
+            const spread = isHoveringDeck ? 1.38 : 1;
+            peeled.style.transform = `translate3d(${offset * 14 * spread}px, ${offset * 10 * spread}px, ${-offset * 55}px) rotate(${offset * (isHoveringDeck ? 3.4 : 2.2)}deg)`;
+            peeled.style.zIndex = experiences.length - offset;
+            peeled.style.opacity = offset > 2 ? 0.35 : 1 - offset * 0.16;
+          }
+        }, 520);
+      }
+
+      // Mount persistent card DOM elements once so CSS 3D transitions fire smoothly
+      experiences.forEach((ex, i) => {
+        const card = document.createElement('div');
+        card.className = 'exp-card';
+        card.innerHTML = `
+          <div>
+            <div class="exp-card-top"><span>ROLE ${ex.code} · ${ex.place}</span><span class="exp-period">${ex.period}</span></div>
+            <h3>${ex.title}</h3>
+            <div class="exp-org">${ex.org}</div>
+          </div>
+          <div class="exp-card-bottom">
+            ${ex.tags.map((t) => `<span class="chip">${t}</span>`).join('')}
+          </div>
+        `;
+        card.addEventListener('pointermove', (e) => {
+          if (!card.classList.contains('is-front') || card.classList.contains('is-peeling')) return;
+          const r = card.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width;
+          const y = (e.clientY - r.top) / r.height;
+          card.classList.add('is-tilting');
+          card.style.setProperty('--cx', `${x * 100}%`);
+          card.style.setProperty('--cy', `${y * 100}%`);
+          card.style.transform = `translate3d(0, -4px, 14px) rotateX(${(0.5 - y) * 10}deg) rotateY(${(x - 0.5) * 12}deg)`;
+        });
+        card.addEventListener('pointerleave', () => {
+          if (!card.classList.contains('is-front') || card.classList.contains('is-peeling')) return;
+          card.classList.remove('is-tilting');
+          card.style.transform = 'translate3d(0, 0, 0) rotate(0deg)';
+        });
+        card.addEventListener('click', () => {
+          const offset = (i - activeExp + experiences.length) % experiences.length;
+          switchExp(offset === 0 ? (activeExp + 1) % experiences.length : i);
+        });
+        deckEl.appendChild(card);
+        cardEls.push(card);
+
+        const dot = document.createElement('button');
+        dot.className = 'era-dot';
+        dot.textContent = ex.code;
+        dot.addEventListener('click', () => switchExp(i));
+        eraDotsEl.appendChild(dot);
+        dotEls.push(dot);
+      });
+
+      deckEl.addEventListener('pointerenter', () => {
+        isHoveringDeck = true;
+        positionDeck(-1);
+      });
+      deckEl.addEventListener('pointerleave', () => {
+        isHoveringDeck = false;
+        positionDeck(-1);
+      });
+
+      positionDeck(-1);
+      updateDossier(false);
       document.getElementById('deck-next-btn').addEventListener('click', () => {
-        activeExp = (activeExp + 1) % experiences.length;
-        sfx.click();
-        renderDeck();
+        switchExp((activeExp + 1) % experiences.length);
       });
 
       /* =====================================================================
@@ -3649,13 +3821,98 @@
          ===================================================================== */
       const termBody = document.getElementById('term-body');
       const termInput = document.getElementById('term-input');
+      let termRunId = 0;
 
-      function printTerm(html) {
-        const div = document.createElement('div');
-        div.className = 'term-line';
-        div.innerHTML = html;
-        termBody.appendChild(div);
-        termBody.scrollTop = termBody.scrollHeight;
+      // Tokenize HTML string into visible characters + styling tag tokens
+      function tokenizeTermHtml(html) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = html;
+        const steps = [];
+        function walk(node, cls) {
+          if (node.nodeType === 3) {
+            for (const ch of node.nodeValue) {
+              steps.push({ ch, cls });
+            }
+          } else if (node.nodeType === 1) {
+            const nextCls = node.className || cls;
+            if (node.tagName === 'BR') steps.push({ ch: '\n', cls: nextCls });
+            else node.childNodes.forEach((c) => walk(c, nextCls));
+          }
+        }
+        tmp.childNodes.forEach((c) => walk(c, ''));
+        return steps;
+      }
+
+      function removeCarets() {
+        termBody.querySelectorAll('.term-caret').forEach((el) => el.remove());
+      }
+
+      function typeLine(html, { charDelay = 12, prefixHtml = '', runId = termRunId } = {}) {
+        return new Promise((resolve) => {
+          const line = document.createElement('div');
+          line.className = 'term-line';
+          if (prefixHtml) {
+            const pre = document.createElement('span');
+            pre.innerHTML = prefixHtml;
+            line.appendChild(pre);
+          }
+          const content = document.createElement('span');
+          line.appendChild(content);
+          const caret = document.createElement('span');
+          caret.className = 'term-caret';
+          removeCarets();
+          line.appendChild(caret);
+          termBody.appendChild(line);
+          termBody.scrollTop = termBody.scrollHeight;
+
+          const tokens = tokenizeTermHtml(html);
+          let i = 0;
+          let lastSpan = null;
+          let lastCls = null;
+
+          function flushRest() {
+            while (i < tokens.length) {
+              const t = tokens[i++];
+              if (t.cls !== lastCls || !lastSpan) {
+                lastSpan = document.createElement('span');
+                if (t.cls) lastSpan.className = t.cls;
+                content.appendChild(lastSpan);
+                lastCls = t.cls;
+              }
+              lastSpan.textContent += t.ch;
+            }
+            caret.remove();
+            termBody.scrollTop = termBody.scrollHeight;
+            resolve();
+          }
+
+          function step() {
+            if (runId !== termRunId) {
+              flushRest();
+              return;
+            }
+            if (i >= tokens.length) {
+              caret.remove();
+              resolve();
+              return;
+            }
+            const t = tokens[i++];
+            if (t.cls !== lastCls || !lastSpan) {
+              lastSpan = document.createElement('span');
+              if (t.cls) lastSpan.className = t.cls;
+              content.appendChild(lastSpan);
+              lastCls = t.cls;
+            }
+            lastSpan.textContent += t.ch;
+            termBody.scrollTop = termBody.scrollHeight;
+            if (i % 4 === 1 && t.ch.trim()) {
+              playTone(620 + Math.random() * 140, 0.018, 'square', 0.008);
+            }
+            const pause = t.ch === '\n' ? charDelay * 4 : (t.ch === '.' || t.ch === ':' ? charDelay * 2.5 : charDelay);
+            setTimeout(step, pause);
+          }
+          step();
+        });
       }
 
       const termCommands = {
@@ -3667,32 +3924,66 @@
         certs: () => `• B.Tech ECCE — GITAM University, Bengaluru (May 2023, 8.12/10)\n• Oracle Certified Associate — Java SE 8 Programmer\n• Programming for Everybody (Python) — Coursera`,
         hire: () => `<span class="ok">Let's build something sharp!</span>\nEmail: sricharanvissavajjula@gmail.com\nPhone: +91-8186919646`,
         theme: () => { toggleTheme(); return `Switched theme to <span class="ok">${document.documentElement.dataset.theme.toUpperCase()} COURT</span>.`; },
-        rally: () => { setTimeout(() => { goToScene(0, true); setRallyMode(true); }, 250); return `Launching <span class="ok">FULLSCREEN RALLY MODE</span>...`; }
+        rally: () => { return `Launching <span class="ok">FULLSCREEN RALLY MODE</span>...`; }
       };
 
-      printTerm(`<span class="dim">Welcome to SV-OS v2.6 — Hyderabad, IN.</span>`);
-      printTerm(`Type <span class="ok">help</span> or tap a quick command chip below.`);
+      // Initial welcome lines (typed on first visit to Contact scene)
+      let termWelcomed = false;
+      function runTermWelcomeOnce() {
+        if (termWelcomed) return;
+        termWelcomed = true;
+        const welcomeRun = ++termRunId;
+        (async () => {
+          await typeLine(`<span class="dim">Welcome to SV-OS v2.6 — Hyderabad, IN.</span>`, { charDelay: 12, runId: welcomeRun });
+          if (welcomeRun === termRunId) {
+            await typeLine(`Type <span class="ok">help</span> or tap a quick command chip below.`, { charDelay: 12, runId: welcomeRun });
+          }
+        })();
+      }
 
-      function runTermCmd(raw) {
+      async function runTermCmd(raw, animatePrompt = false) {
         const cmd = raw.trim().toLowerCase();
         if (!cmd) return;
-        printTerm(`<span class="prompt">$</span> ${cmd.replace(/[<>]/g, '')}`);
-        sfx.click();
+        const safeCmd = cmd.replace(/[<>]/g, '');
+        const myRun = ++termRunId;
+
         if (cmd === 'clear') {
           termBody.innerHTML = '';
+          sfx.click();
           return;
         }
-        if (termCommands[cmd]) printTerm(termCommands[cmd]());
-        else printTerm(`<span class="hi">Command not found:</span> ${cmd.replace(/[<>]/g, '')}. Try <span class="ok">help</span>.`);
+
+        if (animatePrompt) {
+          await typeLine(safeCmd, { prefixHtml: `<span class="prompt">$</span> `, charDelay: 28, runId: myRun });
+          if (myRun !== termRunId) return;
+        } else {
+          removeCarets();
+          const line = document.createElement('div');
+          line.className = 'term-line';
+          line.innerHTML = `<span class="prompt">$</span> ${safeCmd}`;
+          termBody.appendChild(line);
+          termBody.scrollTop = termBody.scrollHeight;
+        }
+
+        sfx.click();
+        const out = termCommands[cmd]
+          ? termCommands[cmd]()
+          : `<span class="hi">Command not found:</span> ${safeCmd}. Try <span class="ok">help</span>.`;
+
+        await typeLine(out, { charDelay: 12, runId: myRun });
+
+        if (cmd === 'rally' && myRun === termRunId) {
+          setTimeout(() => { goToScene(0, true); setRallyMode(true); }, 420);
+        }
       }
 
       document.getElementById('term-form').addEventListener('submit', (e) => {
         e.preventDefault();
-        runTermCmd(termInput.value);
+        runTermCmd(termInput.value, false);
         termInput.value = '';
       });
       document.querySelectorAll('.term-chip').forEach((c) => {
-        c.addEventListener('click', () => runTermCmd(c.dataset.cmd));
+        c.addEventListener('click', () => runTermCmd(c.dataset.cmd, true));
       });
 
       // Clipboard copy & flip card
