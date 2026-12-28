@@ -1,0 +1,3788 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Sricharan Vissavajjula — Interactive Portfolio</title>
+  <meta name="description" content="Zero-scroll interactive portfolio of Sricharan Vissavajjula, Frontend & Android Developer specializing in Kotlin/Java, Angular (v14–19), React.js, NgRx, and RxJS. Currently building Racketmates at Prasthana Software Solution." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23d4f044'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-family='monospace' font-size='28' font-weight='900' fill='%230e140e'%3ESV%3C/text%3E%3C/svg%3E" />
+  <style>
+    /* =====================================================================
+       DESIGN SYSTEM — "NIGHT COURT / DAY COURT"
+       Obsidian Asphalt · Stadium Chalk · Optic Lime · Clay Terracotta
+       Zero purple. Zero pulsing pills. Zero grid wallpaper. Pure craft.
+       ===================================================================== */
+    :root {
+      --font-display: "Space Grotesk", "Inter", "SF Pro Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-body: "Inter", "SF Pro Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+
+      --dock-h: 72px;
+      --topbar-h: 60px;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-xl: 30px;
+    }
+
+    html[data-theme="night"] {
+      --bg: #0c110f;
+      --bg-elev: #131a17;
+      --bg-panel: rgba(19, 27, 23, 0.82);
+      --bg-panel-solid: #151d1a;
+      --bg-chip: rgba(242, 240, 230, 0.06);
+      --bg-chip-hover: rgba(242, 240, 230, 0.12);
+      --ink: #f2f0e6;
+      --ink-soft: rgba(242, 240, 230, 0.72);
+      --ink-muted: rgba(242, 240, 230, 0.46);
+      --line: rgba(242, 240, 230, 0.11);
+      --line-strong: rgba(242, 240, 230, 0.24);
+      --lime: #d4f044;
+      --lime-ink: #0e140e;
+      --clay: #eb5e34;
+      --clay-ink: #fffaf5;
+      --mint: #38c996;
+      --sky: #56b6d8;
+      --court-line: rgba(242, 240, 230, 0.08);
+      --court-glow: rgba(212, 240, 68, 0.12);
+      --shadow-lg: 0 28px 80px rgba(0, 0, 0, 0.55);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.38);
+      --grain-opacity: 0.045;
+      --phone-frame: #090d0b;
+      --phone-screen: #121a16;
+    }
+
+    html[data-theme="day"] {
+      --bg: #efeae0;
+      --bg-elev: #e6dfd2;
+      --bg-panel: rgba(250, 247, 241, 0.86);
+      --bg-panel-solid: #faf7f1;
+      --bg-chip: rgba(16, 26, 21, 0.06);
+      --bg-chip-hover: rgba(16, 26, 21, 0.12);
+      --ink: #111b15;
+      --ink-soft: rgba(17, 27, 21, 0.74);
+      --ink-muted: rgba(17, 27, 21, 0.48);
+      --line: rgba(17, 27, 21, 0.12);
+      --line-strong: rgba(17, 27, 21, 0.28);
+      --lime: #194d34;
+      --lime-ink: #f4f2e8;
+      --clay: #d94c24;
+      --clay-ink: #fffaf5;
+      --mint: #167a56;
+      --sky: #1e6c8a;
+      --court-line: rgba(17, 27, 21, 0.09);
+      --court-glow: rgba(25, 77, 52, 0.08);
+      --shadow-lg: 0 26px 70px rgba(17, 27, 21, 0.16);
+      --shadow-md: 0 12px 30px rgba(17, 27, 21, 0.11);
+      --grain-opacity: 0.035;
+      --phone-frame: #1c2420;
+      --phone-screen: #f7f4ec;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      transition: background 0.45s var(--ease-snappy), color 0.35s var(--ease-snappy);
+      user-select: none;
+    }
+
+    /* Matte tactile film grain overlay */
+    .grain-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: var(--grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+    }
+
+    /* Ambient atmospheric light pools (no purple, no grid) */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(60vmax 50vmax at 80% 18%, var(--court-glow), transparent 62%),
+        radial-gradient(45vmax 45vmax at 12% 88%, rgba(235, 94, 52, 0.07), transparent 65%);
+      transition: background 0.6s ease;
+    }
+
+    /* Custom precision reticle cursor (desktop fine pointer only) */
+    .cursor-ring, .cursor-dot {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 200;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity 0.2s ease, width 0.22s var(--ease-spring), height 0.22s var(--ease-spring), background 0.2s ease, border-color 0.2s ease;
+    }
+    .cursor-ring {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--lime-ink);
+      backdrop-filter: none;
+    }
+    .cursor-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--lime);
+    }
+    .cursor-ring.is-hover {
+      width: 58px;
+      height: 58px;
+      background: var(--lime);
+      border-color: var(--lime);
+      color: var(--lime-ink);
+    }
+    .cursor-ring.is-hover-dim {
+      width: 48px;
+      height: 48px;
+      border-color: var(--lime);
+      background: rgba(212, 240, 68, 0.1);
+    }
+    .cursor-dot.is-hover { opacity: 0 !important; }
+    @media (hover: hover) and (pointer: fine) {
+      body.custom-cursor, body.custom-cursor button, body.custom-cursor a {
+        cursor: none;
+      }
+      body.custom-cursor input, body.custom-cursor textarea {
+        cursor: text;
+      }
+    }
+
+    /* =====================================================================
+       TOP CHROME BAR
+       ===================================================================== */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--topbar-h);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      pointer-events: none;
+    }
+    .topbar > * { pointer-events: auto; }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: none;
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--lime);
+      color: var(--lime-ink);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      transition: transform 0.35s var(--ease-spring);
+    }
+    .brand:hover .brand-mark { transform: rotate(-10deg) scale(1.08); }
+    .brand-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background 0.2s ease;
+    }
+    .icon-btn:hover {
+      border-color: var(--line-strong);
+      background: var(--bg-chip-hover);
+      transform: translateY(-1px);
+    }
+    .icon-btn:active { transform: scale(0.96); }
+    .icon-btn.accent {
+      background: var(--lime);
+      color: var(--lime-ink);
+      border-color: transparent;
+    }
+    .icon-btn.accent:hover { filter: brightness(1.05); }
+    .icon-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .kbd {
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--bg-chip);
+      font-size: 10px;
+      color: var(--ink-muted);
+    }
+
+    /* Scene progress indicator top center */
+    .scene-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+    .scene-counter strong { color: var(--ink); font-weight: 700; }
+    .scene-track {
+      width: 48px;
+      height: 3px;
+      border-radius: 99px;
+      background: var(--line);
+      overflow: hidden;
+    }
+    .scene-track-fill {
+      height: 100%;
+      width: 16.6%;
+      background: var(--lime);
+      transition: width 0.45s var(--ease-out-expo);
+    }
+
+    /* =====================================================================
+       SPATIAL STAGE ENGINE — ZERO OUTER PAGE SCROLL
+       ===================================================================== */
+    .stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      perspective: 1400px;
+      overflow: hidden;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      padding: calc(var(--topbar-h) + 8px) 28px calc(var(--dock-h) + 18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate3d(0, 0, -140px) scale(0.92);
+      transition:
+        opacity 0.55s var(--ease-out-expo),
+        transform 0.68s var(--ease-out-expo),
+        visibility 0s linear 0.6s;
+      will-change: transform, opacity;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: none;
+    }
+    .scene::-webkit-scrollbar { display: none; }
+
+    .scene.is-prev {
+      transform: translate3d(-110px, 0, -120px) rotateY(9deg) scale(0.92);
+    }
+    .scene.is-next {
+      transform: translate3d(110px, 0, -120px) rotateY(-9deg) scale(0.92);
+    }
+    .scene.is-active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+      transition:
+        opacity 0.5s var(--ease-out-expo),
+        transform 0.68s var(--ease-out-expo),
+        visibility 0s linear 0s;
+    }
+
+    /* Full-bleed entry scene */
+    #scene-home {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .scene-inner {
+      width: 100%;
+      max-width: 1200px;
+      margin: auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* =====================================================================
+       BOTTOM ORBITAL DOCK
+       ===================================================================== */
+    .dock-wrap {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg-panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--shadow-md);
+      max-width: calc(100vw - 20px);
+    }
+
+    .dock-nav {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .dock-nav::-webkit-scrollbar { display: none; }
+
+    .dock-btn {
+      position: relative;
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: color 0.22s ease, background 0.22s ease, transform 0.22s var(--ease-spring);
+    }
+    .dock-btn .idx {
+      font-size: 9px;
+      opacity: 0.5;
+    }
+    .dock-btn:hover {
+      color: var(--ink);
+      background: var(--bg-chip-hover);
+      transform: translateY(-2px);
+    }
+    .dock-btn.is-active {
+      color: var(--lime-ink);
+      background: var(--lime);
+    }
+    .dock-btn.is-active .idx { opacity: 0.72; }
+
+    .dock-arrows {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding-left: 4px;
+      border-left: 1px solid var(--line);
+    }
+    .arrow-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-spring);
+    }
+    .arrow-btn:hover {
+      background: var(--bg-chip-hover);
+      color: var(--ink);
+      transform: scale(1.06);
+    }
+    .arrow-btn svg { width: 15px; height: 15px; }
+
+    /* =====================================================================
+       SHARED TYPOGRAPHY & BUTTONS
+       ===================================================================== */
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .eyebrow .bar {
+      width: 18px;
+      height: 2px;
+      background: var(--clay);
+      display: inline-block;
+    }
+
+    .scene-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4.3vw, 3.6rem);
+      font-weight: 800;
+      line-height: 0.96;
+      letter-spacing: -0.045em;
+      color: var(--ink);
+    }
+
+    .btn {
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.22s var(--ease-spring), background 0.22s ease, border-color 0.22s ease;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      background: var(--bg-chip-hover);
+      border-color: var(--ink-muted);
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: var(--lime);
+      color: var(--lime-ink);
+      border-color: transparent;
+    }
+    .btn-primary:hover {
+      background: var(--lime);
+      filter: brightness(1.06);
+      border-color: transparent;
+    }
+    .btn-clay {
+      background: var(--clay);
+      color: var(--clay-ink);
+      border-color: transparent;
+    }
+    .btn-clay:hover {
+      background: var(--clay);
+      filter: brightness(1.06);
+      border-color: transparent;
+    }
+    .btn svg { width: 15px; height: 15px; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-chip);
+      border: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+    .chip.hot {
+      background: rgba(212, 240, 68, 0.14);
+      border-color: rgba(212, 240, 68, 0.32);
+      color: var(--lime);
+    }
+    html[data-theme="day"] .chip.hot {
+      background: rgba(25, 77, 52, 0.1);
+      border-color: rgba(25, 77, 52, 0.28);
+      color: var(--lime);
+    }
+
+    /* =====================================================================
+       SCENE 01 — KINETIC RALLY ARENA (HOME)
+       ===================================================================== */
+    #rally-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      display: block;
+    }
+
+    .home-overlay {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 1220px;
+      height: 100%;
+      padding: calc(var(--topbar-h) + 12px) 28px calc(var(--dock-h) + 22px);
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      align-items: center;
+      gap: 32px;
+      pointer-events: none;
+    }
+    .home-overlay .interactive { pointer-events: auto; }
+
+    .hero-name {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 7.6vw, 6.8rem);
+      font-weight: 800;
+      line-height: 0.88;
+      letter-spacing: -0.055em;
+      color: var(--ink);
+      margin-top: 14px;
+      will-change: transform;
+    }
+    .hero-name .accent-outline {
+      color: transparent;
+      -webkit-text-stroke: 2px var(--ink);
+      transition: color 0.3s ease, -webkit-text-stroke-color 0.3s ease;
+    }
+    .hero-name:hover .accent-outline {
+      color: var(--lime);
+      -webkit-text-stroke-color: var(--lime);
+    }
+
+    .hero-sub {
+      margin-top: 18px;
+      max-width: 520px;
+      font-size: 16px;
+      color: var(--ink-soft);
+      line-height: 1.55;
+    }
+
+    .lens-switcher {
+      margin-top: 20px;
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+    .lens-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .lens-btn.is-active {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .hero-cta-row {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rally-hud {
+      position: fixed;
+      top: calc(var(--topbar-h) + 12px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .rally-hud.is-visible { opacity: 1; pointer-events: auto; }
+    .rally-hud strong { color: var(--lime); font-size: 13px; }
+    .rally-hud button {
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Fullscreen playable rally mode */
+    body.rally-mode .home-overlay,
+    body.rally-mode .dock-wrap,
+    body.rally-mode .scene-counter {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(18px) scale(0.97);
+    }
+    body.rally-mode .home-overlay { transform: scale(0.95); }
+    .home-overlay, .dock-wrap, .scene-counter {
+      transition: opacity 0.4s var(--ease-out-expo), transform 0.45s var(--ease-out-expo);
+    }
+
+    /* 3D Holographic Player Credential Pass */
+    .pass-stage {
+      perspective: 1000px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .player-pass {
+      width: min(350px, 100%);
+      border-radius: var(--radius-xl);
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--line-strong);
+      box-shadow: var(--shadow-lg);
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.14s ease-out;
+      will-change: transform;
+    }
+    .pass-foil {
+      position: absolute;
+      inset: -40%;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(212, 240, 68, 0.22), transparent 44%);
+      opacity: 0.7;
+      transition: opacity 0.3s ease;
+    }
+    html[data-theme="day"] .pass-foil {
+      background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(25, 77, 52, 0.14), transparent 46%);
+    }
+    .pass-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px dashed var(--line-strong);
+      padding-bottom: 14px;
+      position: relative;
+    }
+    .pass-id {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+    .pass-slot {
+      width: 44px;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+    }
+    .pass-body {
+      padding: 18px 0;
+      position: relative;
+    }
+    .pass-lens-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--clay);
+    }
+    .pass-role {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-top: 6px;
+    }
+    .pass-code {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      white-space: pre-wrap;
+    }
+    .pass-code .kw { color: var(--clay); font-weight: 700; }
+    .pass-code .str { color: var(--lime); }
+    html[data-theme="day"] .pass-code .str { color: var(--mint); font-weight: 600; }
+    .pass-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      position: relative;
+    }
+    .pass-stat strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .pass-stat span {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+    .pass-hint {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* =====================================================================
+       SCENE 02 — RACKETMATES LIVE PHONE SIMULATOR
+       ===================================================================== */
+    .rm-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: center;
+      gap: 44px;
+    }
+    .rm-copy p {
+      margin-top: 14px;
+      color: var(--ink-soft);
+      font-size: 15px;
+      max-width: 520px;
+    }
+    .rm-sports-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+    }
+    .sport-pill {
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-panel);
+      color: var(--ink-soft);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s var(--ease-spring);
+    }
+    .sport-pill:hover { transform: translateY(-2px); color: var(--ink); }
+    .sport-pill.is-active {
+      background: var(--rm-accent, var(--lime));
+      color: var(--rm-accent-ink, var(--lime-ink));
+      border-color: transparent;
+    }
+    .rm-role-cards {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .rm-note {
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+    }
+    .rm-note h4 {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    .rm-note p {
+      margin-top: 5px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .rm-actions {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Interactive 3D Android Device */
+    .phone-stage {
+      perspective: 1200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .phone-shell {
+      width: min(320px, 100%);
+      border-radius: 40px;
+      background: var(--phone-frame);
+      padding: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      box-shadow: var(--shadow-lg);
+      transform: rotateY(-8deg) rotateX(4deg);
+      transition: transform 0.35s var(--ease-out-expo);
+    }
+    .phone-shell:hover { transform: rotateY(0deg) rotateX(0deg) translateY(-4px); }
+    .phone-screen {
+      border-radius: 30px;
+      background: var(--phone-screen);
+      height: min(490px, calc(100vh - 196px));
+      min-height: 410px;
+      padding: 12px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+      position: relative;
+      color: var(--ink);
+    }
+    .phone-notch {
+      width: 72px;
+      height: 16px;
+      border-radius: 99px;
+      background: var(--phone-frame);
+      margin: 0 auto 2px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .phone-notch::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: #23302a;
+    }
+    .rm-app-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .rm-logo {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .rm-logo-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: var(--rm-accent, #d4f044);
+      color: #0e140e;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .rm-role-select {
+      border: 1px solid var(--line-strong);
+      background: var(--bg-chip);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+    .rm-banner {
+      padding: 11px 13px;
+      border-radius: 16px;
+      background: var(--rm-accent, #d4f044);
+      color: #0d1510;
+      transition: background 0.3s ease;
+      flex-shrink: 0;
+    }
+    .rm-banner .tag {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.72;
+    }
+    .rm-banner h3 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-top: 2px;
+    }
+    .rm-banner p {
+      font-size: 11px;
+      margin-top: 3px;
+      opacity: 0.82;
+    }
+    .rm-phone-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: none;
+      padding-right: 2px;
+    }
+    .rm-phone-list::-webkit-scrollbar { display: none; }
+    .rm-match-card {
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: var(--bg-chip);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .rm-match-card strong {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .rm-match-card span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+    .rm-join-btn {
+      border: none;
+      padding: 6px 10px;
+      border-radius: 99px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--ink);
+      color: var(--bg);
+      transition: transform 0.2s var(--ease-spring), background 0.2s ease;
+    }
+    .rm-join-btn.joined {
+      background: var(--mint);
+      color: #09130f;
+    }
+    .rm-chat-bubble {
+      padding: 9px 11px;
+      border-radius: 12px 12px 12px 4px;
+      background: var(--bg-chip);
+      border: 1px solid var(--line);
+      font-size: 11px;
+      color: var(--ink-soft);
+    }
+    .rm-chat-bubble.me {
+      align-self: flex-end;
+      border-radius: 12px 12px 4px 12px;
+      background: var(--rm-accent, #d4f044);
+      color: #0d1510;
+      border-color: transparent;
+      font-weight: 600;
+    }
+    .rm-phone-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .rm-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 7px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .rm-tab.is-active {
+      background: var(--bg-chip-hover);
+      color: var(--ink);
+    }
+    .phone-caption {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    /* =====================================================================
+       SCENE 03 — 3D CAREER DECK + ORBITAL DIAL
+       ===================================================================== */
+    .exp-layout {
+      display: grid;
+      grid-template-columns: 0.95fr 1.15fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .deck-zone {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .deck-stack {
+      position: relative;
+      height: 310px;
+      perspective: 1100px;
+    }
+    .exp-card {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-xl);
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--line-strong);
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transform-origin: center bottom;
+      transition: transform 0.55s var(--ease-out-expo), opacity 0.45s ease, border-color 0.25s ease;
+    }
+    .exp-card.is-front {
+      border-color: var(--lime);
+    }
+    .exp-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      letter-spacing: 0.08em;
+    }
+    .exp-period {
+      color: var(--clay);
+      font-weight: 700;
+    }
+    .exp-card h3 {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      margin-top: 10px;
+    }
+    .exp-org {
+      font-size: 14px;
+      color: var(--ink-soft);
+      margin-top: 6px;
+    }
+    .exp-card-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .deck-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .era-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .era-dot {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg-panel);
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s var(--ease-spring);
+    }
+    .era-dot.is-active {
+      background: var(--lime);
+      color: var(--lime-ink);
+      border-color: transparent;
+    }
+
+    .exp-dossier {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .dossier-panel {
+      padding: 24px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+    .dossier-bullets {
+      list-style: none;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dossier-bullets li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 14px;
+      color: var(--ink-soft);
+      line-height: 1.5;
+    }
+    .dossier-bullets li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--lime);
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+    html[data-theme="day"] .dossier-bullets li::before { color: var(--clay); }
+
+    .edu-cert-strip {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 12px;
+    }
+    .mini-slab {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+    }
+    .mini-slab .lbl {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    .mini-slab h4 {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 6px;
+      letter-spacing: -0.02em;
+    }
+    .mini-slab p {
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-top: 4px;
+    }
+
+    /* =====================================================================
+       SCENE 04 — INTERACTIVE PROJECTS LAB (WORKING MINI-DEMOS!)
+       ===================================================================== */
+    .lab-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .lab-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+    }
+    .lab-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 9px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.22s var(--ease-spring);
+    }
+    .lab-tab.is-active {
+      background: var(--lime);
+      color: var(--lime-ink);
+    }
+
+    .lab-window {
+      border-radius: var(--radius-xl);
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--line-strong);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .lab-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg-chip);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .win-dots { display: flex; gap: 6px; }
+    .win-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 99px;
+      background: var(--line-strong);
+    }
+    .win-dots span:nth-child(1) { background: #eb5e34; }
+    .win-dots span:nth-child(2) { background: #d4f044; }
+    .win-dots span:nth-child(3) { background: #38c996; }
+
+    .lab-pane { display: none; padding: 22px; }
+    .lab-pane.is-active { display: grid; }
+
+    /* Demo 1: Bus Booking Seat Picker */
+    .bus-grid {
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .route-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .route-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg-chip);
+      color: var(--ink-soft);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .route-btn.is-active {
+      border-color: var(--lime);
+      color: var(--lime);
+      background: rgba(212, 240, 68, 0.08);
+    }
+    html[data-theme="day"] .route-btn.is-active {
+      border-color: var(--lime);
+      color: var(--lime);
+      background: rgba(25, 77, 52, 0.08);
+    }
+    .coach-frame {
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background: var(--bg);
+      border: 1px solid var(--line);
+    }
+    .coach-legend {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+    }
+    .seat-matrix {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      max-width: 310px;
+      margin: 0 auto;
+    }
+    .seat {
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-panel);
+      color: var(--ink-soft);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s var(--ease-spring);
+    }
+    .seat:hover:not(:disabled) { transform: scale(1.08); border-color: var(--lime); }
+    .seat.is-selected {
+      background: var(--lime);
+      color: var(--lime-ink);
+      border-color: transparent;
+    }
+    .seat.is-taken {
+      opacity: 0.25;
+      cursor: not-allowed;
+      background: var(--bg-chip);
+      text-decoration: line-through;
+    }
+    .seat-aisle { pointer-events: none; }
+    .ticket-card {
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      background: var(--bg);
+      border: 1px dashed var(--line-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .ticket-route {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .ticket-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-soft);
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .ticket-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .ticket-total strong {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--lime);
+    }
+    .ticket-confirm-msg {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(56, 201, 150, 0.14);
+      border: 1px solid rgba(56, 201, 150, 0.35);
+      color: var(--mint);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      display: none;
+    }
+    .ticket-confirm-msg.show { display: block; }
+
+    /* Demo 2: Fresh Market NgRx + RxJS Cart */
+    .shop-grid {
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .shop-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .shop-search {
+      flex: 1;
+      min-width: 140px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      outline: none;
+    }
+    .shop-search:focus { border-color: var(--lime); }
+    .prod-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .prod-card {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .prod-card strong { display: block; font-size: 13px; }
+    .prod-card span {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .ngrx-box {
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ngrx-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .ngrx-total {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--lime);
+    }
+    .ngrx-log {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      max-height: 155px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px;
+      border-radius: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+    }
+    .ngrx-log .act { color: var(--clay); font-weight: 700; }
+
+    /* Demo 3: Inventory Matrix */
+    .inv-grid {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .inv-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .inv-table th {
+      text-align: left;
+      padding: 10px 12px;
+      color: var(--ink-muted);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--line-strong);
+    }
+    .inv-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .inv-status {
+      border: none;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .inv-status.in-stock { background: rgba(56, 201, 150, 0.16); color: var(--mint); }
+    .inv-status.low { background: rgba(212, 240, 68, 0.18); color: var(--lime); }
+    html[data-theme="day"] .inv-status.low { background: rgba(25, 77, 52, 0.12); color: var(--lime); }
+    .inv-status.restock { background: rgba(235, 94, 52, 0.18); color: var(--clay); }
+
+    /* =====================================================================
+       SCENE 05 — PHYSICS SKILLS CONSTELLATION
+       ===================================================================== */
+    .skills-shell {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .skills-arena-wrap {
+      position: relative;
+      height: 430px;
+      border-radius: var(--radius-xl);
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--line-strong);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    #skills-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #skills-canvas:active { cursor: grabbing; }
+    .skills-toolbar {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .skills-toolbar > * { pointer-events: auto; }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .filter-btn {
+      border: 1px solid var(--line-strong);
+      background: var(--bg-panel);
+      backdrop-filter: blur(10px);
+      color: var(--ink-soft);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .filter-btn.is-active {
+      background: var(--lime);
+      color: var(--lime-ink);
+      border-color: transparent;
+    }
+    .skills-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 16px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+    .skill-inspector {
+      padding: 22px;
+      border-radius: var(--radius-xl);
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .inspector-name {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      margin-top: 8px;
+    }
+    .inspector-desc {
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      line-height: 1.55;
+      margin-top: 10px;
+    }
+    .inspector-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    /* =====================================================================
+       SCENE 06 — TERMINAL + 3D FLIP CONTACT CARD
+       ===================================================================== */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .terminal {
+      border-radius: var(--radius-xl);
+      background: #0b100e;
+      color: #e9e7dc;
+      border: 1px solid var(--line-strong);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 410px;
+    }
+    .terminal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: rgba(233, 231, 220, 0.58);
+    }
+    .terminal-body {
+      flex: 1;
+      padding: 14px 16px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.65;
+      user-select: text;
+    }
+    .term-line { margin-bottom: 6px; white-space: pre-wrap; word-break: break-word; }
+    .term-line .prompt { color: #d4f044; font-weight: 700; }
+    .term-line .hi { color: #eb5e34; font-weight: 700; }
+    .term-line .ok { color: #38c996; }
+    .term-line .dim { color: rgba(233, 231, 220, 0.5); }
+    .term-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .term-input-row span {
+      color: #d4f044;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .term-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #f2f0e6;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .term-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 14px 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .term-chip {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(242, 240, 230, 0.8);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 4px 9px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+    .term-chip:hover { border-color: #d4f044; color: #d4f044; }
+
+    /* 3D Flip Contact Card */
+    .flip-wrap {
+      perspective: 1100px;
+      height: 300px;
+    }
+    .flip-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.7s var(--ease-out-expo);
+    }
+    .flip-card.is-flipped { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-panel-solid);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+      background: var(--lime);
+      color: var(--lime-ink);
+      border-color: transparent;
+    }
+    .contact-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-chip);
+      border: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-decoration: none;
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s var(--ease-spring);
+    }
+    .contact-row:hover { border-color: var(--lime); transform: translateX(3px); }
+    .contact-back-field {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(14, 20, 14, 0.22);
+      background: rgba(255, 255, 255, 0.35);
+      color: #0e140e;
+      font-family: var(--font-body);
+      font-size: 12px;
+      outline: none;
+    }
+    html[data-theme="day"] .flip-back .contact-back-field {
+      background: rgba(255, 255, 255, 0.9);
+    }
+    .contact-back-field::placeholder { color: rgba(14, 20, 14, 0.55); }
+    .contact-card-actions {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    /* =====================================================================
+       COMMAND PALETTE (⌘K / Ctrl+K)
+       ===================================================================== */
+    .cmd-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(6, 9, 8, 0.62);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 14vh 18px 20px;
+    }
+    .cmd-backdrop.is-open { display: flex; }
+    .cmd-modal {
+      width: min(560px, 100%);
+      border-radius: var(--radius-lg);
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--line-strong);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: popIn 0.22s var(--ease-out-expo);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .cmd-input {
+      width: 100%;
+      padding: 16px 18px;
+      border: none;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      outline: none;
+    }
+    .cmd-list {
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 8px;
+    }
+    .cmd-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .cmd-item:hover, .cmd-item.is-selected {
+      background: var(--lime);
+      color: var(--lime-ink);
+    }
+    .cmd-item span:last-child { opacity: 0.6; font-size: 10px; }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: calc(var(--topbar-h) + 12px);
+      right: 22px;
+      z-index: 160;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--lime);
+      color: var(--lime-ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      transition: all 0.3s var(--ease-out-expo);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* =====================================================================
+       RESPONSIVE BREAKPOINTS
+       ===================================================================== */
+    @media (max-width: 960px) {
+      .home-overlay {
+        grid-template-columns: 1fr;
+        align-content: center;
+        gap: 20px;
+        padding-top: calc(var(--topbar-h) + 10px);
+        overflow-y: auto;
+      }
+      .pass-stage { align-items: flex-start; }
+      .player-pass { width: 100%; max-width: 400px; }
+      .rm-grid, .exp-layout, .bus-grid, .shop-grid, .skills-shell, .contact-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .scene {
+        align-items: flex-start;
+        padding: calc(var(--topbar-h) + 10px) 18px calc(var(--dock-h) + 22px);
+      }
+      .edu-cert-strip { grid-template-columns: 1fr; }
+      .skills-arena-wrap { height: 320px; }
+      .deck-stack { height: 260px; }
+      .phone-shell { transform: none; }
+      .terminal { height: 330px; }
+      .scene-counter { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      .topbar { padding: 0 14px; }
+      .brand-meta { display: none; }
+      .icon-btn span.label-hide { display: none; }
+      .kbd { display: none; }
+      .dock-btn { padding: 8px 10px; font-size: 10px; }
+      .dock-btn .idx { display: none; }
+      .dock-arrows { display: none; }
+      .hero-name { font-size: 2.85rem; }
+      .hero-sub { font-size: 14px; }
+      .rm-role-cards { grid-template-columns: 1fr; }
+      .prod-list { grid-template-columns: 1fr; }
+      .cursor-ring, .cursor-dot { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+  <div class="grain-layer" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite">Copied!</div>
+
+  <!-- Top Chrome -->
+  <header class="topbar">
+    <button class="brand" id="brand-home" title="Double-click for Fullscreen Rally Mode">
+      <span class="brand-mark">SV</span>
+      <span>SRICHARAN<span class="brand-meta"> // HYD</span></span>
+    </button>
+
+    <div class="scene-counter" aria-label="Scene indicator">
+      <strong id="counter-num">01 / 06</strong>
+      <span id="counter-name">ARENA</span>
+      <span class="scene-track"><span class="scene-track-fill" id="counter-fill"></span></span>
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="btn-sound" title="Toggle synthesized audio FX">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path id="sound-wave" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+        <span class="label-hide" id="sound-label">SFX ON</span>
+      </button>
+      <button class="icon-btn" id="btn-theme" title="Switch Night Court / Day Court">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"></path></svg>
+        <span class="label-hide" id="theme-label">DAY</span>
+      </button>
+      <button class="icon-btn accent" id="btn-cmd" title="Open Command Palette (Ctrl/Cmd + K)">
+        <span>CMD</span>
+        <span class="kbd" style="background: rgba(0,0,0,0.16); color: inherit;">⌘K</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Rally Mode HUD -->
+  <div class="rally-hud" id="rally-hud">
+    <span>RALLY <strong id="rally-score">0</strong></span>
+    <span>BEST <strong id="rally-best">0</strong></span>
+    <span>MOVE CURSOR / FINGER</span>
+    <button id="rally-exit">ESC EXIT</button>
+  </div>
+
+  <!-- Zero-Scroll Spatial Stage -->
+  <main class="stage" id="stage">
+
+    <!-- ==================== SCENE 01: ARENA ==================== -->
+    <section class="scene is-active" id="scene-home" data-scene="0" data-name="ARENA" aria-label="Introduction and interactive tennis rally arena">
+      <canvas id="rally-canvas" aria-label="Interactive tennis court physics canvas"></canvas>
+
+      <div class="home-overlay">
+        <div class="interactive">
+          <div class="eyebrow"><span class="bar"></span>Frontend &amp; Android Engineer · Hyderabad, India</div>
+          <h1 class="hero-name" id="hero-name">
+            SRICHARAN<br />
+            <span class="accent-outline">VISSAVAJJULA</span>
+          </h1>
+          <p class="hero-sub">
+            I craft responsive web apps and native Android experiences that feel sharp in your hand.
+            2+ years shipping <strong>Angular</strong>, <strong>React.js</strong>, and <strong>Kotlin/Java</strong> — currently building <strong>Racketmates</strong> at Prasthana Software Solution.
+          </p>
+
+          <div class="lens-switcher" role="tablist" aria-label="Discipline lens">
+            <button class="lens-btn is-active" data-lens="android" role="tab">ANDROID</button>
+            <button class="lens-btn" data-lens="angular" role="tab">ANGULAR</button>
+            <button class="lens-btn" data-lens="react" role="tab">REACT</button>
+          </div>
+
+          <div class="hero-cta-row">
+            <button class="btn btn-primary" data-go="1" data-cursor="OPEN">
+              <span>Explore Racketmates</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </button>
+            <button class="btn" id="btn-play-rally" data-cursor="PLAY">
+              <span>Play Rally</span>
+            </button>
+            <button class="btn" data-go="3" data-cursor="LAB">
+              <span>Live Demos</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="pass-stage interactive">
+          <article class="player-pass" id="player-pass" data-cursor="TILT">
+            <div class="pass-foil" id="pass-foil"></div>
+            <div class="pass-top">
+              <span class="pass-id">DEV PASS // SV-2026</span>
+              <span class="pass-slot"></span>
+            </div>
+            <div class="pass-body">
+              <span class="pass-lens-tag" id="pass-lens-tag">CURRENT DISCIPLINE</span>
+              <div class="pass-role" id="pass-role">Native Android<br />(Kotlin &amp; Java)</div>
+              <pre class="pass-code" id="pass-code"></pre>
+            </div>
+            <div class="pass-stats">
+              <div class="pass-stat"><strong>2+</strong><span>Years Exp</span></div>
+              <div class="pass-stat"><strong>4</strong><span>Roles</span></div>
+              <div class="pass-stat"><strong>8.12</strong><span>B.Tech CGPA</span></div>
+            </div>
+          </article>
+          <span class="pass-hint">Move across canvas to volley · Swipe or ←/→ to travel</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCENE 02: RACKETMATES ==================== -->
+    <section class="scene is-next" id="scene-racketmates" data-scene="1" data-name="RACKETMATES" aria-label="Racketmates featured company project">
+      <div class="scene-inner rm-grid">
+        <div class="rm-copy">
+          <div class="eyebrow"><span class="bar"></span>Featured Company Project · Prasthana Software Solution</div>
+          <h2 class="scene-title" style="margin-top: 12px;">Racketmates</h2>
+          <p>
+            An all-in-one racket sports community platform connecting players across <strong>Tennis, Pickleball, Padel, and Badminton</strong> — replacing chaotic group chats with event scheduling, court discovery, in-app chat, team leagues, and match score tracking.
+          </p>
+          <p style="font-size: 13.5px; color: var(--ink-muted); margin-top: 10px;">
+            As an <strong>Android Developer</strong> at Prasthana (Jul 2025 – Present), I build and maintain native Android experiences in <strong>Kotlin/Java</strong> following <strong>Material Design</strong> and <strong>MVVM</strong> architecture, integrating RESTful APIs and third-party SDKs.
+          </p>
+
+          <div class="rm-sports-row" role="tablist" aria-label="Select sport preview">
+            <button class="sport-pill is-active" data-sport="tennis">Tennis</button>
+            <button class="sport-pill" data-sport="pickleball">Pickleball</button>
+            <button class="sport-pill" data-sport="padel">Padel</button>
+            <button class="sport-pill" data-sport="badminton">Badminton</button>
+          </div>
+
+          <div class="rm-role-cards">
+            <div class="rm-note">
+              <h4>Platform Reach</h4>
+              <p>Live on Google Play &amp; Apple App Store (5 user roles supported)</p>
+            </div>
+            <div class="rm-note">
+              <h4>My Stack</h4>
+              <p>Kotlin · Java · Android Studio · MVVM · Material · REST APIs</p>
+            </div>
+          </div>
+
+          <div class="rm-actions">
+            <a class="btn btn-primary" href="https://racketmatesapp.com/" target="_blank" rel="noopener noreferrer" data-cursor="SITE">
+              <span>Visit racketmatesapp.com</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M7 7h10v10"/></svg>
+            </a>
+            <a class="btn" href="https://play.google.com/store/apps/details?id=io.appsmaker.racketmates" target="_blank" rel="noopener noreferrer" data-cursor="PLAY">
+              <span>Google Play</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="phone-stage">
+          <div class="phone-shell" id="rm-phone">
+            <div class="phone-screen" id="rm-screen">
+              <div class="phone-notch"></div>
+              <div class="rm-app-bar">
+                <div class="rm-logo">
+                  <span class="rm-logo-badge">R</span>
+                  <span>Racketmates</span>
+                </div>
+                <button class="rm-role-select" id="rm-role-cycle" title="Switch user persona">Player ▾</button>
+              </div>
+              <div class="rm-banner" id="rm-banner">
+                <span class="tag" id="rm-banner-tag">TENNIS · PLAYER VIEW</span>
+                <h3 id="rm-banner-title">Hit the court faster</h3>
+                <p id="rm-banner-sub">Schedule matches, RSVP, and log scores without 47 group texts.</p>
+              </div>
+              <div class="rm-phone-list" id="rm-phone-body"></div>
+              <div class="rm-phone-tabs" role="tablist">
+                <button class="rm-tab is-active" data-rmtab="events">Events</button>
+                <button class="rm-tab" data-rmtab="chat">Chat</button>
+                <button class="rm-tab" data-rmtab="roles">Roles</button>
+              </div>
+            </div>
+          </div>
+          <span class="phone-caption">Interactive concept preview · Tap inside the phone</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCENE 03: CAREER DECK ==================== -->
+    <section class="scene is-next" id="scene-experience" data-scene="2" data-name="EXPERIENCE" aria-label="Experience card deck and education">
+      <div class="scene-inner exp-layout">
+        <div class="deck-zone">
+          <div>
+            <div class="eyebrow"><span class="bar"></span>Career Trajectory · 2023 → Present</div>
+            <h2 class="scene-title" style="margin-top: 10px;">Deck of<br />Experience</h2>
+          </div>
+
+          <div class="deck-stack" id="exp-deck" aria-label="Clickable experience card deck"></div>
+
+          <div class="deck-controls">
+            <div class="era-dots" id="era-dots"></div>
+            <button class="btn" id="deck-next-btn" style="height: 36px; padding: 0 14px;" data-cursor="FLIP">Flip Card →</button>
+          </div>
+        </div>
+
+        <div class="exp-dossier">
+          <div class="dossier-panel" id="dossier-panel">
+            <div class="eyebrow" id="dossier-meta">ROLE 01 · HYDERABAD</div>
+            <h3 style="font-family: var(--font-display); font-size: 24px; font-weight: 800; letter-spacing: -0.03em; margin-top: 8px;" id="dossier-title">Android Developer</h3>
+            <div style="font-size: 13px; color: var(--clay); font-family: var(--font-mono); margin-top: 4px;" id="dossier-org">Prasthana Software Solution · Jul 2025 – Present</div>
+            <ul class="dossier-bullets" id="dossier-bullets"></ul>
+          </div>
+
+          <div class="edu-cert-strip">
+            <div class="mini-slab">
+              <div class="lbl">Education</div>
+              <h4>B.Tech — ECCE</h4>
+              <p>GITAM University, Bengaluru<br />Graduated May 2023 · CGPA <strong>8.12 / 10</strong></p>
+            </div>
+            <div class="mini-slab">
+              <div class="lbl">Certifications</div>
+              <h4>Oracle Certified Associate</h4>
+              <p>Java SE 8 Programmer<br />Python — Coursera</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCENE 04: INTERACTIVE PROJECTS LAB ==================== -->
+    <section class="scene is-next" id="scene-lab" data-scene="3" data-name="LAB" aria-label="Interactive project demos">
+      <div class="scene-inner">
+        <div class="lab-header">
+          <div>
+            <div class="eyebrow"><span class="bar"></span>Don't Just Read — Click Around</div>
+            <h2 class="scene-title" style="margin-top: 10px;">Projects Lab</h2>
+          </div>
+          <div class="lab-tabs" role="tablist">
+            <button class="lab-tab is-active" data-lab="bus" role="tab">01 · Bus Booking</button>
+            <button class="lab-tab" data-lab="shop" role="tab">02 · Fresh Market</button>
+            <button class="lab-tab" data-lab="inv" role="tab">03 · Inventory UI</button>
+          </div>
+        </div>
+
+        <div class="lab-window">
+          <div class="lab-bar">
+            <div class="win-dots"><span></span><span></span><span></span></div>
+            <span id="lab-url">lab://angular-19/bus-booking-seat-picker</span>
+            <span id="lab-stack">Angular · TypeScript</span>
+          </div>
+
+          <!-- Demo 1: Bus Booking -->
+          <div class="lab-pane bus-grid is-active" id="lab-bus">
+            <div>
+              <div class="route-bar">
+                <button class="route-btn is-active" data-route="0">HYD → BLR (₹890)</button>
+                <button class="route-btn" data-route="1">HYD → MAA (₹980)</button>
+                <button class="route-btn" data-route="2">HYD → BOM (₹1,240)</button>
+              </div>
+              <div class="coach-frame">
+                <div class="coach-legend">
+                  <span>LOWER DECK · FRONT ↑</span>
+                  <span>CLICK SEATS TO SELECT</span>
+                </div>
+                <div class="seat-matrix" id="seat-matrix"></div>
+              </div>
+            </div>
+
+            <div class="ticket-card">
+              <div>
+                <div class="eyebrow">Flixbus-Inspired Replica · Live Flow</div>
+                <div class="ticket-route" id="bus-route-label">Hyderabad → Bengaluru</div>
+              </div>
+              <div class="ticket-meta">
+                <span>Seats: <strong id="bus-seats-label">None</strong></span>
+                <span id="bus-time-label">21:30 → 06:15</span>
+              </div>
+              <p style="font-size: 13px; color: var(--ink-soft);">
+                Built with Angular (v17–19) and a TypeScript-driven service layer featuring dynamic route search, seat selection, and booking confirmation.
+              </p>
+              <div class="ticket-total">
+                <span style="font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);">TOTAL FARE</span>
+                <strong id="bus-total-label">₹0</strong>
+              </div>
+              <div class="ticket-confirm-msg" id="bus-confirm-msg"></div>
+              <button class="btn btn-primary" id="bus-book-btn" data-cursor="BOOK">Confirm Demo Booking</button>
+            </div>
+          </div>
+
+          <!-- Demo 2: Fresh Market NgRx/RxJS -->
+          <div class="lab-pane shop-grid" id="lab-shop">
+            <div>
+              <div class="shop-controls">
+                <input class="shop-search" id="shop-search" type="text" placeholder="Filter veggies (e.g. tomato, spinach)..." />
+                <button class="route-btn is-active" data-cat="all">All</button>
+                <button class="route-btn" data-cat="leafy">Leafy</button>
+                <button class="route-btn" data-cat="roots">Roots</button>
+              </div>
+              <div class="prod-list" id="prod-list"></div>
+            </div>
+
+            <div class="ngrx-box">
+              <div class="ngrx-header">
+                <span>NGRX STORE · <strong id="cart-count">0 ITEMS</strong></span>
+                <span class="ngrx-total" id="cart-total">₹0</span>
+              </div>
+              <div style="font-size: 12px; color: var(--ink-soft);">
+                Gourmet Garden-inspired e-commerce replica using Angular (v17–19), <strong>NgRx</strong> state, and <strong>RxJS</strong> reactive streams.
+              </div>
+              <div class="ngrx-log" id="ngrx-log">
+                <div class="dim">// Action stream ready. Add an item to dispatch.</div>
+              </div>
+              <button class="btn" id="cart-clear-btn" style="height: 36px;">Dispatch [Cart] Clear</button>
+            </div>
+          </div>
+
+          <!-- Demo 3: Inventory UI -->
+          <div class="lab-pane inv-grid" id="lab-inv">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
+              <div>
+                <div class="eyebrow">Virtusa Consulting Services · 10-Member Agile Team</div>
+                <p style="font-size: 13.5px; color: var(--ink-soft); margin-top: 4px;">
+                  React.js Inventory Management UI prototype — click any status chip to cycle live state transitions.
+                </p>
+              </div>
+              <button class="btn" id="inv-reset-btn" style="height: 36px;">Reset Stock</button>
+            </div>
+            <div style="overflow-x: auto;">
+              <table class="inv-table">
+                <thead>
+                  <tr><th>SKU</th><th>Item</th><th>Qty</th><th>Warehouse</th><th>Status (Click)</th></tr>
+                </thead>
+                <tbody id="inv-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCENE 05: PHYSICS SKILLS CONSTELLATION ==================== -->
+    <section class="scene is-next" id="scene-skills" data-scene="4" data-name="SKILLS" aria-label="Interactive physics skills constellation">
+      <div class="scene-inner">
+        <div style="margin-bottom: 16px;">
+          <div class="eyebrow"><span class="bar"></span>Interactive Gravity Sandbox · Grab &amp; Fling</div>
+          <h2 class="scene-title" style="margin-top: 8px;">Skill Constellation</h2>
+        </div>
+
+        <div class="skills-shell">
+          <div class="skills-arena-wrap">
+            <canvas id="skills-canvas" aria-label="Draggable physics nodes for technical skills"></canvas>
+            <div class="skills-toolbar">
+              <div class="filter-row" id="skill-filters">
+                <button class="filter-btn is-active" data-cluster="all">All</button>
+                <button class="filter-btn" data-cluster="mobile">Mobile</button>
+                <button class="filter-btn" data-cluster="frontend">Frontend</button>
+                <button class="filter-btn" data-cluster="state">State &amp; Langs</button>
+                <button class="filter-btn" data-cluster="tools">Tools</button>
+              </div>
+              <button class="filter-btn" id="skill-scatter">Scatter ⚡</button>
+            </div>
+            <span class="skills-hint">Drag to toss · Click any node to inspect</span>
+          </div>
+
+          <aside class="skill-inspector" id="skill-inspector">
+            <div>
+              <div class="eyebrow" id="insp-cat">MOBILE CORE</div>
+              <div class="inspector-name" id="insp-name">Kotlin / Java</div>
+              <p class="inspector-desc" id="insp-desc">
+                Building native Android applications with modern MVVM architecture, Material Design guidelines, and clean RESTful API integrations in Android Studio.
+              </p>
+              <div style="margin-top: 16px;">
+                <span class="eyebrow" style="font-size: 10px;">Applied In</span>
+                <div class="inspector-list" id="insp-tags"></div>
+              </div>
+            </div>
+            <div style="border-top: 1px solid var(--line); padding-top: 14px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);">
+              Click nodes on the left or hit <strong>Scatter</strong> to watch spring physics settle.
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCENE 06: TERMINAL + 3D FLIP CONTACT ==================== -->
+    <section class="scene is-next" id="scene-contact" data-scene="5" data-name="CONTACT" aria-label="Interactive terminal and contact card">
+      <div class="scene-inner">
+        <div style="margin-bottom: 18px;">
+          <div class="eyebrow"><span class="bar"></span>Ready To Ship Together</div>
+          <h2 class="scene-title" style="margin-top: 8px;">Let's Connect</h2>
+        </div>
+
+        <div class="contact-grid">
+          <div class="terminal" aria-label="Interactive developer command terminal">
+            <div class="terminal-head">
+              <span>sricharan@hyderabad: ~</span>
+              <span>zsh · interactive</span>
+            </div>
+            <div class="terminal-body" id="term-body"></div>
+            <div class="term-chips">
+              <button class="term-chip" data-cmd="whoami">whoami</button>
+              <button class="term-chip" data-cmd="racketmates">racketmates</button>
+              <button class="term-chip" data-cmd="skills">skills</button>
+              <button class="term-chip" data-cmd="exp">exp</button>
+              <button class="term-chip" data-cmd="certs">certs</button>
+              <button class="term-chip" data-cmd="hire">hire</button>
+              <button class="term-chip" data-cmd="rally">rally</button>
+            </div>
+            <form class="term-input-row" id="term-form">
+              <span>$</span>
+              <input class="term-input" id="term-input" type="text" autocomplete="off" placeholder="type 'help' and hit enter..." aria-label="Terminal command input" />
+            </form>
+          </div>
+
+          <div>
+            <div class="flip-wrap">
+              <div class="flip-card" id="contact-flip-card">
+                <!-- Front -->
+                <div class="flip-face">
+                  <div>
+                    <div class="eyebrow">Direct Channels · Hyderabad, IN</div>
+                    <h3 style="font-family: var(--font-display); font-size: 24px; font-weight: 800; letter-spacing: -0.03em; margin-top: 6px;">Sricharan Vissavajjula</h3>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <button class="contact-row" id="copy-email" data-cursor="COPY">
+                      <span>sricharanvissavajjula@gmail.com</span>
+                      <span>COPY</span>
+                    </button>
+                    <button class="contact-row" id="copy-phone" data-cursor="COPY">
+                      <span>+91-8186919646</span>
+                      <span>COPY</span>
+                    </button>
+                    <a class="contact-row" href="https://www.linkedin.com/in/sricharan-vissavajjula-b78077189/" target="_blank" rel="noopener noreferrer" data-cursor="OPEN">
+                      <span>LinkedIn Profile</span>
+                      <span>↗</span>
+                    </a>
+                    <a class="contact-row" href="https://racketmatesapp.com/" target="_blank" rel="noopener noreferrer" data-cursor="SITE">
+                      <span>racketmatesapp.com</span>
+                      <span>↗</span>
+                    </a>
+                  </div>
+                </div>
+
+                <!-- Back -->
+                <form class="flip-face flip-back" id="quick-mail-form">
+                  <div>
+                    <div style="font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7;">Quick Draft · Opens Mail App</div>
+                    <h3 style="font-family: var(--font-display); font-size: 22px; font-weight: 800; letter-spacing: -0.03em; margin-top: 4px;">Send a Note</h3>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <input class="contact-back-field" id="mail-from" type="text" placeholder="Your name or company" required />
+                    <textarea class="contact-back-field" id="mail-msg" rows="3" placeholder="Hey Sricharan, loved your portfolio..." required style="resize: none;"></textarea>
+                  </div>
+                  <button class="btn" type="submit" style="background: #0e140e; color: #f2f0e6; border: none; width: 100%;">Launch Email Draft →</button>
+                </form>
+              </div>
+            </div>
+            <div class="contact-card-actions">
+              <button class="btn" id="btn-flip-contact" style="height: 38px; padding: 0 18px;" data-cursor="FLIP">Flip to Compose Note ↻</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Orbital Dock -->
+  <nav class="dock-wrap" aria-label="Scene navigation">
+    <div class="dock-nav">
+      <button class="dock-btn is-active" data-go="0"><span class="idx">01</span>Arena</button>
+      <button class="dock-btn" data-go="1"><span class="idx">02</span>Racketmates</button>
+      <button class="dock-btn" data-go="2"><span class="idx">03</span>Career</button>
+      <button class="dock-btn" data-go="3"><span class="idx">04</span>Lab</button>
+      <button class="dock-btn" data-go="4"><span class="idx">05</span>Skills</button>
+      <button class="dock-btn" data-go="5"><span class="idx">06</span>Contact</button>
+    </div>
+    <div class="dock-arrows">
+      <button class="arrow-btn" id="nav-prev" title="Previous scene (←)" aria-label="Previous scene">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <button class="arrow-btn" id="nav-next" title="Next scene (→)" aria-label="Next scene">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Command Palette -->
+  <div class="cmd-backdrop" id="cmd-backdrop" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="cmd-modal">
+      <input class="cmd-input" id="cmd-input" type="text" placeholder="Type a command or jump to scene..." autocomplete="off" />
+      <div class="cmd-list" id="cmd-list"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         SOUND SYNTH (Web Audio API — zero external audio files)
+         ===================================================================== */
+      let sfxEnabled = true;
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!sfxEnabled) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq = 420, dur = 0.055, type = 'triangle', gainAmt = 0.045, slideTo = null) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const t = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+        gain.gain.setValueAtTime(gainAmt, t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.01);
+      }
+
+      const sfx = {
+        click: () => playTone(520, 0.04, 'triangle', 0.04, 340),
+        whoosh: () => playTone(210, 0.11, 'sine', 0.045, 520),
+        hit: (p = 1) => playTone(290 * p, 0.075, 'triangle', 0.065, 110),
+        score: () => {
+          playTone(580, 0.07, 'sine', 0.05, 860);
+          setTimeout(() => playTone(860, 0.08, 'triangle', 0.04, 1120), 60);
+        },
+        copy: () => {
+          playTone(660, 0.05, 'sine', 0.04);
+          setTimeout(() => playTone(990, 0.07, 'sine', 0.04), 50);
+        }
+      };
+
+      /* =====================================================================
+         TOAST HELPER
+         ===================================================================== */
+      const toastEl = document.getElementById('toast');
+      let toastTimer;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2100);
+      }
+
+      /* =====================================================================
+         CUSTOM RETICLE CURSOR
+         ===================================================================== */
+      const cursorRing = document.getElementById('cursor-ring');
+      const cursorDot = document.getElementById('cursor-dot');
+      const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (canHover) {
+        document.body.classList.add('custom-cursor');
+        let mx = -100, my = -100, rx = -100, ry = -100;
+        window.addEventListener('pointermove', (e) => {
+          mx = e.clientX;
+          my = e.clientY;
+          cursorDot.style.opacity = '1';
+          cursorRing.style.opacity = '1';
+          cursorDot.style.left = mx + 'px';
+          cursorDot.style.top = my + 'px';
+          const target = e.target.closest('[data-cursor], button, a, input, textarea');
+          if (target) {
+            const label = target.getAttribute('data-cursor');
+            if (label) {
+              cursorRing.classList.add('is-hover');
+              cursorRing.classList.remove('is-hover-dim');
+              cursorDot.classList.add('is-hover');
+              cursorRing.textContent = label;
+            } else {
+              cursorRing.classList.remove('is-hover');
+              cursorRing.classList.add('is-hover-dim');
+              cursorDot.classList.remove('is-hover');
+              cursorRing.textContent = '';
+            }
+          } else {
+            cursorRing.classList.remove('is-hover', 'is-hover-dim');
+            cursorDot.classList.remove('is-hover');
+            cursorRing.textContent = '';
+          }
+        }, { passive: true });
+        (function follow() {
+          rx += (mx - rx) * 0.18;
+          ry += (my - ry) * 0.18;
+          cursorRing.style.left = rx + 'px';
+          cursorRing.style.top = ry + 'px';
+          requestAnimationFrame(follow);
+        })();
+      }
+
+      /* =====================================================================
+         SPATIAL SCENE ROUTER (ZERO OUTER PAGE SCROLL)
+         ===================================================================== */
+      const scenes = Array.from(document.querySelectorAll('.scene'));
+      const dockBtns = Array.from(document.querySelectorAll('.dock-btn'));
+      const counterNum = document.getElementById('counter-num');
+      const counterName = document.getElementById('counter-name');
+      const counterFill = document.getElementById('counter-fill');
+      let currentScene = 0;
+      let rallyMode = false;
+
+      function goToScene(index, silent = false) {
+        if (rallyMode) setRallyMode(false);
+        const total = scenes.length;
+        const next = ((index % total) + total) % total;
+        if (next === currentScene && !silent) return;
+        currentScene = next;
+        scenes.forEach((sc, i) => {
+          sc.classList.remove('is-active', 'is-prev', 'is-next');
+          if (i === currentScene) sc.classList.add('is-active');
+          else if (i < currentScene) sc.classList.add('is-prev');
+          else sc.classList.add('is-next');
+        });
+        dockBtns.forEach((b) => {
+          b.classList.toggle('is-active', Number(b.dataset.go) === currentScene);
+        });
+        counterNum.textContent = `${String(currentScene + 1).padStart(2, '0')} / 0${total}`;
+        counterName.textContent = scenes[currentScene].dataset.name;
+        counterFill.style.width = `${((currentScene + 1) / total) * 100}%`;
+        if (!silent) sfx.whoosh();
+        if (currentScene === 4) resizeSkillsCanvas();
+        if (currentScene === 5) setTimeout(() => document.getElementById('term-input')?.focus({ preventScroll: true }), 420);
+      }
+
+      document.querySelectorAll('[data-go]').forEach((el) => {
+        el.addEventListener('click', () => goToScene(Number(el.dataset.go)));
+      });
+      document.getElementById('nav-prev').addEventListener('click', () => goToScene(currentScene - 1));
+      document.getElementById('nav-next').addEventListener('click', () => goToScene(currentScene + 1));
+      document.getElementById('brand-home').addEventListener('click', () => goToScene(0));
+      document.getElementById('brand-home').addEventListener('dblclick', () => {
+        goToScene(0, true);
+        setRallyMode(true);
+      });
+
+      // Keyboard navigation
+      window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          toggleCmd();
+          return;
+        }
+        if (e.key === 'Escape') {
+          if (cmdBackdrop.classList.contains('is-open')) toggleCmd(false);
+          else if (rallyMode) setRallyMode(false);
+          return;
+        }
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || cmdBackdrop.classList.contains('is-open')) return;
+        if (e.key === 'ArrowRight') goToScene(currentScene + 1);
+        else if (e.key === 'ArrowLeft') goToScene(currentScene - 1);
+        else if (/^[1-6]$/.test(e.key)) goToScene(Number(e.key) - 1);
+      });
+
+      // Horizontal touch swipe (ignores inner scrollable/canvas dragging)
+      let touchStartX = 0, touchStartY = 0;
+      window.addEventListener('touchstart', (e) => {
+        if (e.target.closest('#skills-canvas, .seat-matrix, #rally-canvas')) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+      window.addEventListener('touchend', (e) => {
+        if (!touchStartX || rallyMode) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 72 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          goToScene(dx < 0 ? currentScene + 1 : currentScene - 1);
+        }
+        touchStartX = 0;
+      }, { passive: true });
+
+      // Theme & Sound controls
+      const btnTheme = document.getElementById('btn-theme');
+      const themeLabel = document.getElementById('theme-label');
+      function toggleTheme() {
+        const html = document.documentElement;
+        const next = html.dataset.theme === 'night' ? 'day' : 'night';
+        html.dataset.theme = next;
+        themeLabel.textContent = next === 'night' ? 'DAY' : 'NIGHT';
+        sfx.click();
+        showToast(next === 'night' ? 'Night Court theme active' : 'Day Court theme active');
+      }
+      btnTheme.addEventListener('click', toggleTheme);
+
+      const btnSound = document.getElementById('btn-sound');
+      const soundLabel = document.getElementById('sound-label');
+      const soundWave = document.getElementById('sound-wave');
+      btnSound.addEventListener('click', () => {
+        sfxEnabled = !sfxEnabled;
+        soundLabel.textContent = sfxEnabled ? 'SFX ON' : 'MUTED';
+        soundWave.style.opacity = sfxEnabled ? '1' : '0.18';
+        if (sfxEnabled) sfx.click();
+      });
+
+      /* =====================================================================
+         DISCIPLINE LENS SWITCHER & 3D HOLOGRAPHIC PASS
+         ===================================================================== */
+      const lensData = {
+        android: {
+          tag: 'ACTIVE @ PRASTHANA SOFTWARE',
+          role: 'Native Android\n(Kotlin & Java)',
+          code: `<span class="kw">class</span> RacketmatesVM : ViewModel() {\n  <span class="kw">val</span> arch = <span class="str">"MVVM + Material"</span>\n  <span class="kw">val</span> apis = <span class="str">"REST + 3rd-party SDKs"</span>\n}`
+        },
+        angular: {
+          tag: 'PRODUCTION WEB STACK',
+          role: 'Angular Engineer\n(v14–19 · NgRx)',
+          code: `<span class="kw">const</span> store$ = select(<span class="str">'cartState'</span>)\n  .pipe(map(syncUI),\n  lazyLoad(<span class="str">'route-chunks'</span>));`
+        },
+        react: {
+          tag: 'AGILE UI DELIVERY',
+          role: 'React.js Frontend\n& UI Systems',
+          code: `<span class="kw">function</span> InventoryGrid() {\n  <span class="kw">return</span> &lt;ResponsiveUI\n    api=<span class="str">"RESTful"</span> agile=<span class="str">{10}</span> /&gt;;\n}`
+        }
+      };
+
+      const passTag = document.getElementById('pass-lens-tag');
+      const passRole = document.getElementById('pass-role');
+      const passCode = document.getElementById('pass-code');
+      function setLens(key) {
+        const d = lensData[key];
+        passTag.textContent = d.tag;
+        passRole.innerHTML = d.role.replace('\n', '<br />');
+        passCode.innerHTML = d.code;
+        document.querySelectorAll('.lens-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.lens === key));
+      }
+      setLens('android');
+      document.querySelectorAll('.lens-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          sfx.click();
+          setLens(b.dataset.lens);
+        });
+      });
+
+      const passCard = document.getElementById('player-pass');
+      const passFoil = document.getElementById('pass-foil');
+      const heroName = document.getElementById('hero-name');
+      passCard.addEventListener('pointermove', (e) => {
+        const r = passCard.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width;
+        const y = (e.clientY - r.top) / r.height;
+        const rx = (0.5 - y) * 16;
+        const ry = (x - 0.5) * 18;
+        passCard.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(8px)`;
+        passFoil.style.setProperty('--gx', `${x * 100}%`);
+        passFoil.style.setProperty('--gy', `${y * 100}%`);
+      });
+      passCard.addEventListener('pointerleave', () => {
+        passCard.style.transform = 'rotateX(0) rotateY(0)';
+      });
+
+      /* =====================================================================
+         SCENE 01 CANVAS — INTERACTIVE TENNIS RALLY ARENA
+         ===================================================================== */
+      const rCanvas = document.getElementById('rally-canvas');
+      const rCtx = rCanvas.getContext('2d');
+      let rW = 1, rH = 1;
+      function resizeRally() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        rW = window.innerWidth;
+        rH = window.innerHeight;
+        rCanvas.width = rW * dpr;
+        rCanvas.height = rH * dpr;
+        rCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resizeRally();
+      window.addEventListener('resize', resizeRally);
+
+      const ball = { x: 240, y: 200, vx: 4.6, vy: 3.1, r: 9, trail: [] };
+      const player = { x: 0, y: 0, tx: -300, ty: -300, active: false };
+      let sparks = [];
+      let rallyScore = 0;
+      let rallyBest = Number(localStorage.getItem('sv_rally_best') || 0);
+      const hud = document.getElementById('rally-hud');
+      const scoreEl = document.getElementById('rally-score');
+      const bestEl = document.getElementById('rally-best');
+      bestEl.textContent = rallyBest;
+
+      function setRallyMode(on) {
+        rallyMode = on;
+        document.body.classList.toggle('rally-mode', on);
+        hud.classList.toggle('is-visible', on);
+        if (on) {
+          rallyScore = 0;
+          scoreEl.textContent = '0';
+          ball.x = rW * 0.5;
+          ball.y = rH * 0.35;
+          ball.vx = 5.4;
+          ball.vy = 4.2;
+          sfx.score();
+        }
+      }
+      document.getElementById('btn-play-rally').addEventListener('click', () => {
+        setRallyMode(true);
+      });
+      document.getElementById('rally-exit').addEventListener('click', () => setRallyMode(false));
+
+      rCanvas.addEventListener('pointermove', (e) => {
+        player.tx = e.clientX;
+        player.ty = e.clientY;
+        player.active = true;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (currentScene !== 0) return;
+        player.tx = e.clientX;
+        player.ty = e.clientY;
+        player.active = true;
+        if (!rallyMode && heroName) {
+          const px = (e.clientX / rW - 0.5) * 14;
+          const py = (e.clientY / rH - 0.5) * 8;
+          heroName.style.transform = `translate3d(${px}px, ${py}px, 0)`;
+        }
+      }, { passive: true });
+      window.addEventListener('pointerleave', () => { player.active = false; });
+
+      function spawnSparks(x, y, color, count = 12) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 1.5 + Math.random() * 4.5;
+          sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, c: color });
+        }
+      }
+
+      function drawCourt(ctx, w, h, lineColor) {
+        ctx.save();
+        ctx.strokeStyle = lineColor;
+        ctx.lineWidth = 1.5;
+        // Perspective championship court lines
+        const padX = Math.max(24, w * 0.08);
+        const padY = Math.max(40, h * 0.14);
+        const cw = w - padX * 2;
+        const ch = h - padY * 2;
+        ctx.strokeRect(padX, padY, cw, ch);
+        // Doubles alleys
+        const alley = cw * 0.09;
+        ctx.beginPath();
+        ctx.moveTo(padX + alley, padY);
+        ctx.lineTo(padX + alley, padY + ch);
+        ctx.moveTo(padX + cw - alley, padY);
+        ctx.lineTo(padX + cw - alley, padY + ch);
+        // Center net
+        ctx.moveTo(padX, h / 2);
+        ctx.lineTo(padX + cw, h / 2);
+        // Service boxes
+        ctx.moveTo(padX + alley, padY + ch * 0.24);
+        ctx.lineTo(padX + cw - alley, padY + ch * 0.24);
+        ctx.moveTo(padX + alley, padY + ch * 0.76);
+        ctx.lineTo(padX + cw - alley, padY + ch * 0.76);
+        ctx.moveTo(w / 2, padY + ch * 0.24);
+        ctx.lineTo(w / 2, padY + ch * 0.76);
+        // Center marks
+        ctx.moveTo(w / 2, padY);
+        ctx.lineTo(w / 2, padY + 12);
+        ctx.moveTo(w / 2, padY + ch);
+        ctx.lineTo(w / 2, padY + ch - 12);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function loopRally() {
+        if (currentScene === 0) {
+          const isNight = document.documentElement.dataset.theme === 'night';
+          rCtx.clearRect(0, 0, rW, rH);
+          const lineCol = isNight ? 'rgba(242,240,230,0.08)' : 'rgba(17,27,21,0.09)';
+          const ballCol = isNight ? '#d4f044' : '#d94c24';
+          const clayCol = '#eb5e34';
+
+          drawCourt(rCtx, rW, rH, lineCol);
+
+          // Update paddle follower
+          player.x += (player.tx - player.x) * 0.28;
+          player.y += (player.ty - player.y) * 0.28;
+
+          // Update ball
+          ball.x += ball.vx;
+          ball.y += ball.vy;
+          if (ball.x - ball.r < 12) { ball.x = 12 + ball.r; ball.vx = Math.abs(ball.vx); spawnSparks(ball.x, ball.y, lineCol, 6); }
+          if (ball.x + ball.r > rW - 12) { ball.x = rW - 12 - ball.r; ball.vx = -Math.abs(ball.vx); spawnSparks(ball.x, ball.y, lineCol, 6); }
+          if (ball.y - ball.r < 12) { ball.y = 12 + ball.r; ball.vy = Math.abs(ball.vy); spawnSparks(ball.x, ball.y, ballCol, 6); }
+          if (ball.y + ball.r > rH - 12) {
+            ball.y = rH - 12 - ball.r;
+            ball.vy = -Math.abs(ball.vy);
+            if (rallyMode && rallyScore > 0) {
+              rallyScore = 0;
+              scoreEl.textContent = '0';
+              spawnSparks(ball.x, ball.y, clayCol, 16);
+            }
+          }
+
+          // Cursor racket collision!
+          if (player.active) {
+            const dx = ball.x - player.x;
+            const dy = ball.y - player.y;
+            const dist = Math.hypot(dx, dy);
+            const hitR = rallyMode ? 48 : 42;
+            if (dist < hitR + ball.r && dist > 0.1) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              const speed = Math.min(rallyMode ? 12.5 : 8.5, Math.hypot(ball.vx, ball.vy) + (rallyMode ? 0.35 : 0.08));
+              ball.vx = nx * speed;
+              ball.vy = ny * speed;
+              ball.x = player.x + nx * (hitR + ball.r + 2);
+              ball.y = player.y + ny * (hitR + ball.r + 2);
+              spawnSparks(ball.x, ball.y, ballCol, rallyMode ? 16 : 9);
+              if (rallyMode) {
+                rallyScore++;
+                scoreEl.textContent = String(rallyScore);
+                if (rallyScore > rallyBest) {
+                  rallyBest = rallyScore;
+                  localStorage.setItem('sv_rally_best', String(rallyBest));
+                  bestEl.textContent = String(rallyBest);
+                }
+                sfx.hit(1 + Math.min(rallyScore * 0.04, 0.8));
+              }
+            }
+          }
+
+          ball.trail.push({ x: ball.x, y: ball.y });
+          if (ball.trail.length > 22) ball.trail.shift();
+
+          // Draw ball trail
+          for (let i = 0; i < ball.trail.length; i++) {
+            const p = ball.trail[i];
+            const ratio = i / ball.trail.length;
+            rCtx.beginPath();
+            rCtx.arc(p.x, p.y, ball.r * ratio * 0.9, 0, Math.PI * 2);
+            rCtx.fillStyle = isNight
+              ? `rgba(212,240,68,${ratio * 0.28})`
+              : `rgba(217,76,36,${ratio * 0.24})`;
+            rCtx.fill();
+          }
+
+          // Draw tennis ball with classic seam
+          rCtx.save();
+          rCtx.translate(ball.x, ball.y);
+          rCtx.beginPath();
+          rCtx.arc(0, 0, ball.r, 0, Math.PI * 2);
+          rCtx.fillStyle = ballCol;
+          rCtx.fill();
+          rCtx.strokeStyle = isNight ? 'rgba(12,17,15,0.6)' : 'rgba(255,255,255,0.7)';
+          rCtx.lineWidth = 1.5;
+          rCtx.beginPath();
+          rCtx.arc(-ball.r * 0.65, 0, ball.r * 0.72, -0.9, 0.9);
+          rCtx.stroke();
+          rCtx.beginPath();
+          rCtx.arc(ball.r * 0.65, 0, ball.r * 0.72, Math.PI - 0.9, Math.PI + 0.9);
+          rCtx.stroke();
+          rCtx.restore();
+
+          // Draw cursor racket ring in rally mode
+          if (rallyMode && player.active) {
+            rCtx.save();
+            rCtx.beginPath();
+            rCtx.arc(player.x, player.y, 44, 0, Math.PI * 2);
+            rCtx.strokeStyle = ballCol;
+            rCtx.lineWidth = 2.5;
+            rCtx.stroke();
+            rCtx.restore();
+          }
+
+          // Draw sparks
+          sparks = sparks.filter((s) => s.life > 0.03);
+          for (const s of sparks) {
+            s.x += s.vx;
+            s.y += s.vy;
+            s.vx *= 0.94;
+            s.vy *= 0.94;
+            s.life *= 0.9;
+            rCtx.globalAlpha = s.life;
+            rCtx.fillStyle = s.c;
+            rCtx.fillRect(s.x - 1.8, s.y - 1.8, 3.6, 3.6);
+          }
+          rCtx.globalAlpha = 1;
+        }
+        requestAnimationFrame(loopRally);
+      }
+      requestAnimationFrame(loopRally);
+
+      /* =====================================================================
+         SCENE 02 — RACKETMATES PHONE SIMULATOR
+         ===================================================================== */
+      const rmSports = {
+        tennis: {
+          label: 'TENNIS',
+          color: '#d4f044',
+          title: 'Hit the court faster',
+          sub: 'Schedule singles or doubles, confirm spots, and log match scores.',
+          events: [
+            { title: 'Saturday Singles Hit', meta: 'Court 3 · 07:30 AM · 1/2 joined' },
+            { title: 'Weekend Ladder Match', meta: 'Club Hardcourt · 05:00 PM' },
+            { title: 'Serve & Volley Drill', meta: 'Coach Session · Tue 06:30 PM' }
+          ],
+          chat: [
+            { me: false, text: 'Court 3 is free at 7:30 AM — anyone in?' },
+            { me: true, text: 'Spot locked! Bringing fresh balls.' },
+            { me: false, text: 'Awesome, scoring format set to best of 3.' }
+          ]
+        },
+        pickleball: {
+          label: 'PICKLEBALL',
+          color: '#38c996',
+          title: 'Open play, zero chaos',
+          sub: 'Rotate partners smoothly and track every rally game in one app.',
+          events: [
+            { title: 'Evening Doubles Rotation', meta: 'Bay 2 · 06:00 PM · 3/4 joined' },
+            { title: 'Kitchen Drill Session', meta: 'Indoor Court · Thu 07:00 PM' },
+            { title: 'Friendly Round Robin', meta: 'Sun 09:00 AM · 8 players' }
+          ],
+          chat: [
+            { me: false, text: 'Need 1 more for doubles tonight!' },
+            { me: true, text: 'Just joined via the event card.' },
+            { me: false, text: 'See you on Bay 2 at 6!' }
+          ]
+        },
+        padel: {
+          label: 'PADEL',
+          color: '#56b6d8',
+          title: 'Squad up in seconds',
+          sub: 'Coordinate 4-player glass-court games with instant RSVP tracking.',
+          events: [
+            { title: 'Glass Court 4-Pack', meta: 'Padel Arena · 08:00 PM · 3/4' },
+            { title: 'Bandeja Practice', meta: 'Coach Drill · Wed 07:00 PM' },
+            { title: 'Night Mix-In League', meta: 'Fri 08:30 PM · 12 players' }
+          ],
+          chat: [
+            { me: false, text: 'Booked the glass court for 8 PM.' },
+            { me: true, text: 'Counting me in — score sync ready.' },
+            { me: false, text: 'One slot left, pinged the squad.' }
+          ]
+        },
+        badminton: {
+          label: 'BADMINTON',
+          color: '#f2b84b',
+          title: 'Shuttle up, stress down',
+          sub: 'Organize casual hitting sessions, drills, and custom scoring leagues.',
+          events: [
+            { title: 'Morning Feather Rally', meta: 'Wooden Court 1 · 06:30 AM' },
+            { title: 'Doubles Smash League', meta: 'Sat 04:30 PM · 6 teams' },
+            { title: 'Footwork Clinic', meta: 'Thu 06:00 PM · Group lesson' }
+          ],
+          chat: [
+            { me: false, text: 'Wooden court confirmed for 6:30 AM!' },
+            { me: true, text: 'Locked in. Custom 21-pt set ready.' },
+            { me: false, text: 'Great — let’s track our streak.' }
+          ]
+        }
+      };
+
+      const rmRoles = ['Player', 'Coach', 'Parent', 'Captain', 'Club'];
+      const rmRoleBlurb = [
+        'Find opponents, track scores, and level up.',
+        'Schedule training, manage students & progress.',
+        'Book kids’ lessons and stay on schedule.',
+        'Coordinate lineups and team availability.',
+        'Grow your club community in one hub.'
+      ];
+
+      let activeSport = 'tennis';
+      let activeRmTab = 'events';
+      let activeRmRoleIdx = 0;
+      const joinedSet = new Set();
+
+      function renderRmPhone() {
+        const s = rmSports[activeSport];
+        document.documentElement.style.setProperty('--rm-accent', s.color);
+        document.getElementById('rm-banner-tag').textContent = `${s.label} · ${rmRoles[activeRmRoleIdx].toUpperCase()} VIEW`;
+        document.getElementById('rm-banner-title').textContent = s.title;
+        document.getElementById('rm-banner-sub').textContent = s.sub;
+        document.getElementById('rm-role-cycle').textContent = `${rmRoles[activeRmRoleIdx]} ▾`;
+        const body = document.getElementById('rm-phone-body');
+        if (activeRmTab === 'events') {
+          body.innerHTML = s.events.map((ev, i) => {
+            const id = `${activeSport}-${i}`;
+            const joined = joinedSet.has(id);
+            return `<div class="rm-match-card">
+              <div><strong>${ev.title}</strong><span>${ev.meta}</span></div>
+              <button class="rm-join-btn ${joined ? 'joined' : ''}" data-join="${id}">${joined ? 'IN ✓' : 'RSVP'}</button>
+            </div>`;
+          }).join('');
+          body.querySelectorAll('[data-join]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const id = b.dataset.join;
+              if (joinedSet.has(id)) joinedSet.delete(id);
+              else { joinedSet.add(id); sfx.score(); }
+              renderRmPhone();
+            });
+          });
+        } else if (activeRmTab === 'chat') {
+          body.innerHTML = s.chat.map((c) => `<div class="rm-chat-bubble ${c.me ? 'me' : ''}">${c.text}</div>`).join('');
+        } else {
+          body.innerHTML = rmRoles.map((r, i) =>
+            `<div class="rm-match-card" style="cursor:pointer; ${i === activeRmRoleIdx ? 'border-color: var(--rm-accent);' : ''}" data-pickrole="${i}">
+              <div><strong>${r}</strong><span>${rmRoleBlurb[i]}</span></div>
+            </div>`
+          ).join('');
+          body.querySelectorAll('[data-pickrole]').forEach((el) => {
+            el.addEventListener('click', () => {
+              activeRmRoleIdx = Number(el.dataset.pickrole);
+              sfx.click();
+              renderRmPhone();
+            });
+          });
+        }
+      }
+      renderRmPhone();
+
+      document.querySelectorAll('.sport-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeSport = btn.dataset.sport;
+          document.querySelectorAll('.sport-pill').forEach((b) => b.classList.toggle('is-active', b === btn));
+          sfx.click();
+          renderRmPhone();
+        });
+      });
+      document.querySelectorAll('.rm-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeRmTab = btn.dataset.rmtab;
+          document.querySelectorAll('.rm-tab').forEach((b) => b.classList.toggle('is-active', b === btn));
+          sfx.click();
+          renderRmPhone();
+        });
+      });
+      document.getElementById('rm-role-cycle').addEventListener('click', () => {
+        activeRmRoleIdx = (activeRmRoleIdx + 1) % rmRoles.length;
+        sfx.click();
+        renderRmPhone();
+      });
+
+      /* =====================================================================
+         SCENE 03 — 3D EXPERIENCE CARD DECK
+         ===================================================================== */
+      const experiences = [
+        {
+          code: '04',
+          era: '2025',
+          title: 'Android Developer',
+          org: 'Prasthana Software Solution',
+          place: 'Hyderabad',
+          period: 'Jul 2025 – Present',
+          tags: ['Kotlin', 'Java', 'MVVM', 'Material Design', 'REST APIs'],
+          bullets: [
+            'Developing native Android applications using Kotlin/Java, following Material Design guidelines and MVVM architecture.',
+            'Building and maintaining Android projects in Android Studio, integrating RESTful APIs and third-party SDKs.',
+            'Contributing to Racketmates (racketmatesapp.com), collaborating with design to optimize UIs across Android devices.'
+          ]
+        },
+        {
+          code: '03',
+          era: '2025',
+          title: 'Angular Frontend Developer Intern',
+          org: 'Prasthana Software Solution',
+          place: 'Hyderabad',
+          period: 'Feb 2025 – May 2025',
+          tags: ['Angular v17–19', 'TypeScript', 'NgRx', 'RxJS', 'Angular Material'],
+          bullets: [
+            'Delivered production-level replicas of Flixbus (bus booking) and Gourmet Garden (e-commerce) with responsive UIs.',
+            'Built feature-rich components using Angular (v17–19), TypeScript, Angular Material, NgRx, and RxJS.',
+            'Implemented search, filtering, cart, and booking flows mirroring real-world application standards.'
+          ]
+        },
+        {
+          code: '02',
+          era: '2023–24',
+          title: 'Full Stack Developer',
+          org: 'Suvinfo Pvt Ltd',
+          place: 'India',
+          period: 'Sep 2023 – Aug 2024',
+          tags: ['Angular', 'JavaScript', 'HTML5', 'CSS3', 'Performance'],
+          bullets: [
+            'Developed and maintained responsive web applications using HTML5, CSS3, JavaScript, and Angular.',
+            'Collaborated closely with UI/UX designers to build pixel-accurate, cross-browser compatible interfaces.',
+            'Optimised web performance through lazy loading, code splitting, and efficient asset management.'
+          ]
+        },
+        {
+          code: '01',
+          era: '2023',
+          title: 'Frontend Developer Intern',
+          org: 'Virtusa Consulting Services',
+          place: 'Remote',
+          period: 'May 2023 – Aug 2023',
+          tags: ['React.js', 'REST APIs', 'HTML/CSS', 'Agile'],
+          bullets: [
+            'Contributed to the Inventory Management System UI using React.js, HTML, and CSS inside a 10-member agile team.',
+            'Integrated RESTful APIs and applied responsive design, code quality, and performance best practices.'
+          ]
+        }
+      ];
+
+      let activeExp = 0;
+      const deckEl = document.getElementById('exp-deck');
+      const eraDotsEl = document.getElementById('era-dots');
+
+      function renderDeck() {
+        deckEl.innerHTML = '';
+        eraDotsEl.innerHTML = '';
+        experiences.forEach((ex, i) => {
+          const offset = (i - activeExp + experiences.length) % experiences.length;
+          const card = document.createElement('div');
+          card.className = 'exp-card' + (offset === 0 ? ' is-front' : '');
+          const tx = offset * 14;
+          const ty = offset * 10;
+          const tz = -offset * 55;
+          const rot = offset === 0 ? 0 : offset * 2.2;
+          card.style.transform = `translate3d(${tx}px, ${ty}px, ${tz}px) rotate(${rot}deg)`;
+          card.style.zIndex = experiences.length - offset;
+          card.style.opacity = offset > 2 ? 0.35 : 1 - offset * 0.16;
+          card.innerHTML = `
+            <div>
+              <div class="exp-card-top"><span>ROLE ${ex.code} · ${ex.place}</span><span class="exp-period">${ex.period}</span></div>
+              <h3>${ex.title}</h3>
+              <div class="exp-org">${ex.org}</div>
+            </div>
+            <div class="exp-card-bottom">
+              ${ex.tags.map((t) => `<span class="chip ${offset === 0 ? 'hot' : ''}">${t}</span>`).join('')}
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            activeExp = offset === 0 ? (activeExp + 1) % experiences.length : i;
+            sfx.click();
+            renderDeck();
+          });
+          deckEl.appendChild(card);
+
+          const dot = document.createElement('button');
+          dot.className = 'era-dot' + (i === activeExp ? ' is-active' : '');
+          dot.textContent = ex.code;
+          dot.addEventListener('click', () => {
+            activeExp = i;
+            sfx.click();
+            renderDeck();
+          });
+          eraDotsEl.appendChild(dot);
+        });
+
+        const cur = experiences[activeExp];
+        document.getElementById('dossier-meta').textContent = `ROLE ${cur.code} · ${cur.place.toUpperCase()}`;
+        document.getElementById('dossier-title').textContent = cur.title;
+        document.getElementById('dossier-org').textContent = `${cur.org} · ${cur.period}`;
+        document.getElementById('dossier-bullets').innerHTML = cur.bullets.map((b) => `<li>${b}</li>`).join('');
+      }
+      renderDeck();
+      document.getElementById('deck-next-btn').addEventListener('click', () => {
+        activeExp = (activeExp + 1) % experiences.length;
+        sfx.click();
+        renderDeck();
+      });
+
+      /* =====================================================================
+         SCENE 04 — INTERACTIVE PROJECTS LAB
+         ===================================================================== */
+      const labMeta = {
+        bus: { url: 'lab://angular-19/bus-booking-seat-picker', stack: 'Angular · TypeScript' },
+        shop: { url: 'lab://angular-19/fresh-market-ngrx-rxjs', stack: 'NgRx · RxJS · Angular' },
+        inv: { url: 'lab://react/virtusa-inventory-matrix', stack: 'React.js · REST APIs' }
+      };
+      document.querySelectorAll('.lab-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const id = tab.dataset.lab;
+          document.querySelectorAll('.lab-tab').forEach((t) => t.classList.toggle('is-active', t === tab));
+          document.querySelectorAll('.lab-pane').forEach((p) => p.classList.toggle('is-active', p.id === `lab-${id}`));
+          document.getElementById('lab-url').textContent = labMeta[id].url;
+          document.getElementById('lab-stack').textContent = labMeta[id].stack;
+          sfx.click();
+        });
+      });
+
+      // Demo 1: Bus Booking Seat Map
+      const busRoutes = [
+        { name: 'Hyderabad → Bengaluru', price: 890, time: '21:30 → 06:15', taken: ['1B', '2D', '3A', '4C'] },
+        { name: 'Hyderabad → Chennai', price: 980, time: '20:45 → 07:10', taken: ['1A', '1C', '2B', '3D', '4D'] },
+        { name: 'Hyderabad → Mumbai', price: 1240, time: '19:15 → 08:30', taken: ['1D', '2A', '3C'] }
+      ];
+      let curRoute = 0;
+      let selectedSeats = new Set(['2C']);
+
+      function renderSeats() {
+        const r = busRoutes[curRoute];
+        const matrix = document.getElementById('seat-matrix');
+        matrix.innerHTML = '';
+        const cols = ['A', 'B', '', 'C', 'D'];
+        for (let row = 1; row <= 4; row++) {
+          cols.forEach((col) => {
+            if (!col) {
+              const aisle = document.createElement('div');
+              aisle.className = 'seat-aisle';
+              matrix.appendChild(aisle);
+              return;
+            }
+            const code = `${row}${col}`;
+            const taken = r.taken.includes(code);
+            const btn = document.createElement('button');
+            btn.className = 'seat' + (taken ? ' is-taken' : '') + (selectedSeats.has(code) ? ' is-selected' : '');
+            btn.textContent = code;
+            btn.disabled = taken;
+            btn.addEventListener('click', () => {
+              if (selectedSeats.has(code)) selectedSeats.delete(code);
+              else selectedSeats.add(code);
+              document.getElementById('bus-confirm-msg').classList.remove('show');
+              sfx.click();
+              renderSeats();
+            });
+            matrix.appendChild(btn);
+          });
+        }
+        document.getElementById('bus-route-label').textContent = r.name;
+        document.getElementById('bus-time-label').textContent = r.time;
+        const arr = Array.from(selectedSeats).sort();
+        document.getElementById('bus-seats-label').textContent = arr.length ? arr.join(', ') : 'None';
+        document.getElementById('bus-total-label').textContent = `₹${(arr.length * r.price).toLocaleString('en-IN')}`;
+      }
+      renderSeats();
+
+      document.querySelectorAll('[data-route]').forEach((b) => {
+        b.addEventListener('click', () => {
+          curRoute = Number(b.dataset.route);
+          selectedSeats = new Set();
+          document.querySelectorAll('[data-route]').forEach((x) => x.classList.toggle('is-active', x === b));
+          document.getElementById('bus-confirm-msg').classList.remove('show');
+          sfx.click();
+          renderSeats();
+        });
+      });
+      document.getElementById('bus-book-btn').addEventListener('click', () => {
+        const msg = document.getElementById('bus-confirm-msg');
+        if (!selectedSeats.size) {
+          showToast('Pick at least one seat first');
+          return;
+        }
+        const r = busRoutes[curRoute];
+        const seats = Array.from(selectedSeats).sort().join(', ');
+        msg.textContent = `✓ Ticket confirmed (demo): ${seats} on ${r.name} · PNR SV${Math.floor(1000 + Math.random() * 8999)}`;
+        msg.classList.add('show');
+        sfx.score();
+      });
+
+      // Demo 2: Fresh Market NgRx/RxJS Cart
+      const veggies = [
+        { id: 'sp', name: 'Baby Spinach', cat: 'leafy', price: 45 },
+        { id: 'tm', name: 'Heirloom Tomatoes', cat: 'roots', price: 60 },
+        { id: 'cr', name: 'Organic Carrots', cat: 'roots', price: 50 },
+        { id: 'kl', name: 'Curly Kale', cat: 'leafy', price: 75 },
+        { id: 'bt', name: 'Red Beetroot', cat: 'roots', price: 55 },
+        { id: 'mt', name: 'Fresh Mint Pack', cat: 'leafy', price: 30 }
+      ];
+      let shopCat = 'all';
+      let cartItems = [];
+      const ngrxLog = document.getElementById('ngrx-log');
+
+      function dispatchAction(type, payload = '') {
+        const row = document.createElement('div');
+        row.innerHTML = `<span class="act">${type}</span> ${payload}`;
+        ngrxLog.prepend(row);
+        if (ngrxLog.children.length > 10) ngrxLog.lastElementChild.remove();
+        const total = cartItems.reduce((sum, x) => sum + x.price, 0);
+        document.getElementById('cart-count').textContent = `${cartItems.length} ITEM${cartItems.length === 1 ? '' : 'S'}`;
+        document.getElementById('cart-total').textContent = `₹${total}`;
+      }
+
+      function renderProducts() {
+        const q = document.getElementById('shop-search').value.trim().toLowerCase();
+        const list = veggies.filter((v) =>
+          (shopCat === 'all' || v.cat === shopCat) && (!q || v.name.toLowerCase().includes(q))
+        );
+        const container = document.getElementById('prod-list');
+        container.innerHTML = list.map((v) =>
+          `<div class="prod-card">
+            <div><strong>${v.name}</strong><span>₹${v.price} · ${v.cat}</span></div>
+            <button class="rm-join-btn" data-add="${v.id}">+ Add</button>
+          </div>`
+        ).join('') || `<div style="font-family:var(--font-mono);font-size:11px;color:var(--ink-muted);">No matching produce.</div>`;
+        container.querySelectorAll('[data-add]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const item = veggies.find((v) => v.id === btn.dataset.add);
+            cartItems.push(item);
+            sfx.click();
+            dispatchAction('[Cart] Add Item', `→ ${item.name} (₹${item.price})`);
+          });
+        });
+      }
+      renderProducts();
+      document.getElementById('shop-search').addEventListener('input', renderProducts);
+      document.querySelectorAll('[data-cat]').forEach((b) => {
+        b.addEventListener('click', () => {
+          shopCat = b.dataset.cat;
+          document.querySelectorAll('[data-cat]').forEach((x) => x.classList.toggle('is-active', x === b));
+          dispatchAction('[Filter] Set Category', `→ "${shopCat}"`);
+          sfx.click();
+          renderProducts();
+        });
+      });
+      document.getElementById('cart-clear-btn').addEventListener('click', () => {
+        cartItems = [];
+        sfx.click();
+        dispatchAction('[Cart] Clear', '→ state reset');
+      });
+
+      // Demo 3: Inventory Matrix
+      const defaultInv = [
+        { sku: 'INV-104', item: 'Barcode Scanner Unit', qty: 42, wh: 'BLR-A', status: 'in-stock' },
+        { sku: 'INV-208', item: 'Thermal Label Roll', qty: 8, wh: 'HYD-C', status: 'low' },
+        { sku: 'INV-319', item: 'RFID Pallet Tags', qty: 0, wh: 'MAA-B', status: 'restock' },
+        { sku: 'INV-442', item: 'Handheld Terminal', qty: 19, wh: 'HYD-C', status: 'in-stock' }
+      ];
+      let invRows = defaultInv.map((x) => ({ ...x }));
+      const statusOrder = ['in-stock', 'low', 'restock'];
+      const statusLabel = { 'in-stock': 'In Stock', 'low': 'Low', 'restock': 'Restock' };
+
+      function renderInv() {
+        const tbody = document.getElementById('inv-tbody');
+        tbody.innerHTML = invRows.map((r, i) => `
+          <tr>
+            <td style="color:var(--ink-muted)">${r.sku}</td>
+            <td>${r.item}</td>
+            <td>${r.qty}</td>
+            <td style="color:var(--ink-muted)">${r.wh}</td>
+            <td><button class="inv-status ${r.status}" data-inv="${i}">${statusLabel[r.status]}</button></td>
+          </tr>
+        `).join('');
+        tbody.querySelectorAll('[data-inv]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const idx = Number(b.dataset.inv);
+            const cur = invRows[idx];
+            const next = statusOrder[(statusOrder.indexOf(cur.status) + 1) % statusOrder.length];
+            cur.status = next;
+            sfx.click();
+            renderInv();
+          });
+        });
+      }
+      renderInv();
+      document.getElementById('inv-reset-btn').addEventListener('click', () => {
+        invRows = defaultInv.map((x) => ({ ...x }));
+        sfx.click();
+        renderInv();
+      });
+
+      /* =====================================================================
+         SCENE 05 — PHYSICS SKILLS CONSTELLATION
+         ===================================================================== */
+      const skillNodesData = [
+        { name: 'Kotlin / Java', short: 'Kotlin/Java', cat: 'mobile', r: 44, desc: 'Primary native Android stack at Prasthana Software Solution, building production apps with clean lifecycle and UI patterns.', used: ['Racketmates', 'Prasthana', 'MVVM'] },
+        { name: 'MVVM', short: 'MVVM', cat: 'mobile', r: 32, desc: 'Structured Android architecture separating UI, state, and REST data layers for maintainable mobile codebases.', used: ['Racketmates', 'Android Studio'] },
+        { name: 'Material Design', short: 'Material', cat: 'mobile', r: 37, desc: 'Designing responsive, thumb-friendly mobile components aligned with Material Design guidelines.', used: ['Android', 'Prasthana'] },
+        { name: 'Android Studio', short: 'Android IDE', cat: 'tools', r: 43, desc: 'Daily mobile IDE for profiling, debugging, layout inspection, and integrating third-party SDKs.', used: ['Racketmates', 'Prasthana'] },
+        { name: 'Angular 14–19', short: 'Angular', cat: 'frontend', r: 40, desc: 'Deep hands-on experience shipping lazy-loaded SPAs, reactive forms, and modern standalone Angular components.', used: ['Suvinfo', 'Bus Booking', 'Fresh Market'] },
+        { name: 'TypeScript', short: 'TypeScript', cat: 'state', r: 42, desc: 'Strongly typed services, state contracts, and maintainable component interfaces across web applications.', used: ['Angular v17–19', 'Bus Booking', 'Fresh Market'] },
+        { name: 'React.js', short: 'React.js', cat: 'frontend', r: 37, desc: 'Built Inventory Management UI modules inside a 10-member agile team at Virtusa Consulting Services.', used: ['Virtusa', 'Inventory UI'] },
+        { name: 'NgRx', short: 'NgRx', cat: 'state', r: 31, desc: 'Predictable global state management powering shopping cart flows and dynamic filtering.', used: ['Fresh Market', 'Prasthana Intern'] },
+        { name: 'RxJS', short: 'RxJS', cat: 'state', r: 31, desc: 'Reactive observables and async data streams driving real-time filtering and responsive web UIs.', used: ['Angular v17–19', 'Fresh Market'] },
+        { name: 'JavaScript (ES6+)', short: 'JS ES6+', cat: 'state', r: 35, desc: 'Modern JavaScript fundamentals across DOM performance, async flows, and browser compatibility.', used: ['Suvinfo', 'Web Apps'] },
+        { name: 'HTML5 / CSS3', short: 'HTML/CSS', cat: 'frontend', r: 38, desc: 'Semantic, pixel-accurate, cross-browser layouts collaborating directly with UI/UX designers.', used: ['Suvinfo', 'Virtusa', 'Flixbus Replica'] },
+        { name: 'Angular Material', short: 'Ang. Mat.', cat: 'frontend', r: 38, desc: 'Accessible component library used to accelerate clean enterprise and booking workflows.', used: ['Prasthana Intern', 'Angular'] },
+        { name: 'Bootstrap', short: 'Bootstrap', cat: 'frontend', r: 39, desc: 'Rapid responsive grid and utility styling across diverse desktop and mobile viewports.', used: ['Web Projects'] },
+        { name: 'Python', short: 'Python', cat: 'state', r: 33, desc: 'Programming fundamentals backed by Coursera’s Python certification.', used: ['Coursera Certified'] },
+        { name: 'REST APIs', short: 'REST APIs', cat: 'tools', r: 39, desc: 'End-to-end API integration across Android, Angular, and React apps with clean loading/error states.', used: ['Racketmates', 'Virtusa', 'Suvinfo'] },
+        { name: 'Git / GitHub', short: 'Git/GitHub', cat: 'tools', r: 41, desc: 'Version control, PR workflows, and collaborative agile delivery across distributed engineering teams.', used: ['All Roles'] },
+        { name: 'VS Code', short: 'VS Code', cat: 'tools', r: 34, desc: 'Primary frontend development environment tuned for Angular, React, and TypeScript workflows.', used: ['Web Projects'] }
+      ];
+
+      const sCanvas = document.getElementById('skills-canvas');
+      const sCtx = sCanvas.getContext('2d');
+      let sW = 760, sH = 430;
+      let skillFilter = 'all';
+      let selectedSkill = skillNodesData[0];
+      let dragNode = null;
+      let simNodes = [];
+
+      function initSimNodes() {
+        const cols = 5;
+        simNodes = skillNodesData.map((d, i) => {
+          const row = Math.floor(i / cols);
+          const col = i % cols;
+          const xFrac = (col + 0.5) / cols;
+          const yFrac = (row + 0.5) / 4;
+          return {
+            ...d,
+            x: 80 + xFrac * Math.max(240, sW - 160) + (row % 2 ? 22 : -18),
+            y: 86 + yFrac * Math.max(220, sH - 130),
+            vx: 0,
+            vy: 0
+          };
+        });
+      }
+
+      function resizeSkillsCanvas() {
+        const rect = sCanvas.parentElement.getBoundingClientRect();
+        if (!rect.width) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        sW = rect.width;
+        sH = rect.height;
+        sCanvas.width = sW * dpr;
+        sCanvas.height = sH * dpr;
+        sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (!simNodes.length) initSimNodes();
+      }
+      window.addEventListener('resize', () => { if (currentScene === 4) resizeSkillsCanvas(); });
+
+      function updateInspector(node) {
+        selectedSkill = node;
+        const catMap = { mobile: 'MOBILE CORE', frontend: 'FRONTEND UI', state: 'STATE & LANGUAGES', tools: 'TOOLS & APIS' };
+        document.getElementById('insp-cat').textContent = catMap[node.cat] || 'SKILL';
+        document.getElementById('insp-name').textContent = node.name;
+        document.getElementById('insp-desc').textContent = node.desc;
+        document.getElementById('insp-tags').innerHTML = node.used.map((u) => `<span class="chip hot">${u}</span>`).join('');
+      }
+      updateInspector(skillNodesData[0]);
+
+      function getPointerPos(e) {
+        const rect = sCanvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+      sCanvas.addEventListener('pointerdown', (e) => {
+        const p = getPointerPos(e);
+        for (let i = simNodes.length - 1; i >= 0; i--) {
+          const n = simNodes[i];
+          if (Math.hypot(p.x - n.x, p.y - n.y) <= n.r + 4) {
+            dragNode = n;
+            updateInspector(n);
+            sfx.click();
+            sCanvas.setPointerCapture(e.pointerId);
+            break;
+          }
+        }
+      });
+      sCanvas.addEventListener('pointermove', (e) => {
+        if (!dragNode) return;
+        const p = getPointerPos(e);
+        dragNode.vx = (p.x - dragNode.x) * 0.45;
+        dragNode.vy = (p.y - dragNode.y) * 0.45;
+        dragNode.x = p.x;
+        dragNode.y = p.y;
+      });
+      sCanvas.addEventListener('pointerup', () => { dragNode = null; });
+      sCanvas.addEventListener('pointercancel', () => { dragNode = null; });
+
+      document.querySelectorAll('#skill-filters .filter-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          skillFilter = b.dataset.cluster;
+          document.querySelectorAll('#skill-filters .filter-btn').forEach((x) => x.classList.toggle('is-active', x === b));
+          sfx.click();
+        });
+      });
+      document.getElementById('skill-scatter').addEventListener('click', () => {
+        simNodes.forEach((n) => {
+          n.vx += (Math.random() - 0.5) * 18;
+          n.vy += (Math.random() - 0.5) * 16;
+        });
+        sfx.whoosh();
+      });
+
+      function loopSkills() {
+        if (currentScene === 4 && simNodes.length) {
+          const isNight = document.documentElement.dataset.theme === 'night';
+          sCtx.clearRect(0, 0, sW, sH);
+          const cx = sW / 2;
+          const cy = sH / 2 + 16;
+
+          // Gentle elliptical centering pull
+          for (const n of simNodes) {
+            if (n !== dragNode) {
+              n.vx += (cx - n.x) * 0.0012;
+              n.vy += (cy - n.y) * 0.0024;
+              n.vx *= 0.88;
+              n.vy *= 0.88;
+              n.x += n.vx;
+              n.y += n.vy;
+            }
+          }
+
+          // Multi-pass hard separation so bubbles NEVER overlap
+          for (let pass = 0; pass < 4; pass++) {
+            for (let i = 0; i < simNodes.length; i++) {
+              for (let j = i + 1; j < simNodes.length; j++) {
+                const a = simNodes[i];
+                const b = simNodes[j];
+                const dx = b.x - a.x;
+                const dy = b.y - a.y;
+                const d = Math.hypot(dx, dy) || 0.1;
+                const minD = a.r + b.r + 12;
+                if (d < minD) {
+                  const overlap = (minD - d) * 0.5;
+                  const nx = dx / d;
+                  const ny = dy / d;
+                  if (a !== dragNode) { a.x -= nx * overlap; a.y -= ny * overlap; }
+                  if (b !== dragNode) { b.x += nx * overlap; b.y += ny * overlap; }
+                }
+              }
+            }
+            for (const n of simNodes) {
+              const padX = n.r + 12;
+              const padTop = n.r + 54;
+              const padBot = n.r + 28;
+              if (n.x < padX) { n.x = padX; n.vx *= -0.5; }
+              if (n.x > sW - padX) { n.x = sW - padX; n.vx *= -0.5; }
+              if (n.y < padTop) { n.y = padTop; n.vy *= -0.5; }
+              if (n.y > sH - padBot) { n.y = sH - padBot; n.vy *= -0.5; }
+            }
+          }
+
+          // Connect matching category neighbors with subtle hairlines
+          sCtx.lineWidth = 1;
+          for (let i = 0; i < simNodes.length; i++) {
+            for (let j = i + 1; j < simNodes.length; j++) {
+              const a = simNodes[i];
+              const b = simNodes[j];
+              if (a.cat !== b.cat) continue;
+              const match = skillFilter === 'all' || skillFilter === a.cat;
+              const d = Math.hypot(b.x - a.x, b.y - a.y);
+              if (d < 210 && match) {
+                sCtx.strokeStyle = isNight ? 'rgba(242,240,230,0.09)' : 'rgba(17,27,21,0.1)';
+                sCtx.beginPath();
+                sCtx.moveTo(a.x, a.y);
+                sCtx.lineTo(b.x, b.y);
+                sCtx.stroke();
+              }
+            }
+          }
+
+          const colors = {
+            mobile: isNight ? '#d4f044' : '#194d34',
+            frontend: '#eb5e34',
+            state: '#38c996',
+            tools: '#56b6d8'
+          };
+
+          for (const n of simNodes) {
+            const active = skillFilter === 'all' || skillFilter === n.cat;
+            const isSel = selectedSkill.name === n.name;
+            sCtx.save();
+            sCtx.globalAlpha = active ? 1 : 0.2;
+            sCtx.beginPath();
+            sCtx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+            sCtx.fillStyle = isSel
+              ? colors[n.cat]
+              : (isNight ? '#1b2420' : '#f4f0e6');
+            sCtx.fill();
+            sCtx.lineWidth = isSel ? 2.5 : 1.5;
+            sCtx.strokeStyle = colors[n.cat];
+            sCtx.stroke();
+
+            sCtx.font = '700 10px "JetBrains Mono", ui-monospace, monospace';
+            sCtx.textAlign = 'center';
+            sCtx.textBaseline = 'middle';
+            const darkText = isSel && ((n.cat === 'mobile' && isNight) || n.cat === 'state' || n.cat === 'tools');
+            sCtx.fillStyle = isSel
+              ? (darkText ? '#0d1410' : '#ffffff')
+              : (isNight ? '#f2f0e6' : '#111b15');
+            sCtx.fillText(n.short, n.x, n.y);
+            sCtx.restore();
+          }
+        }
+        requestAnimationFrame(loopSkills);
+      }
+      requestAnimationFrame(loopSkills);
+
+      /* =====================================================================
+         SCENE 06 — INTERACTIVE TERMINAL + 3D FLIP CONTACT
+         ===================================================================== */
+      const termBody = document.getElementById('term-body');
+      const termInput = document.getElementById('term-input');
+
+      function printTerm(html) {
+        const div = document.createElement('div');
+        div.className = 'term-line';
+        div.innerHTML = html;
+        termBody.appendChild(div);
+        termBody.scrollTop = termBody.scrollHeight;
+      }
+
+      const termCommands = {
+        help: () => `Available: <span class="ok">whoami</span>, <span class="ok">racketmates</span>, <span class="ok">exp</span>, <span class="ok">skills</span>, <span class="ok">certs</span>, <span class="ok">hire</span>, <span class="ok">theme</span>, <span class="ok">rally</span>, <span class="ok">clear</span>`,
+        whoami: () => `<span class="hi">Sricharan Vissavajjula</span> — Frontend & Android Developer based in Hyderabad, India.\n2+ yrs building native Android (Kotlin/Java) and Angular/React web apps.`,
+        racketmates: () => `<span class="ok">Racketmates</span> — Live company project at Prasthana Software Solution.\nAll-in-one racket sports app (Tennis, Pickleball, Padel, Badminton).\nWeb: racketmatesapp.com | Google Play & App Store.`,
+        exp: () => `04 Android Dev @ Prasthana (Jul 2025 – Present)\n03 Angular Intern @ Prasthana (Feb–May 2025)\n02 Full Stack Dev @ Suvinfo (Sep 2023 – Aug 2024)\n01 Frontend Intern @ Virtusa (May–Aug 2023)`,
+        skills: () => `Mobile: Kotlin, Java, Android Studio, MVVM, Material\nWeb: Angular v14–19, React.js, TypeScript, JS (ES6+), HTML5, CSS3\nState: NgRx, RxJS | Extras: Python, Git, RESTful APIs`,
+        certs: () => `• B.Tech ECCE — GITAM University, Bengaluru (May 2023, 8.12/10)\n• Oracle Certified Associate — Java SE 8 Programmer\n• Programming for Everybody (Python) — Coursera`,
+        hire: () => `<span class="ok">Let's build something sharp!</span>\nEmail: sricharanvissavajjula@gmail.com\nPhone: +91-8186919646`,
+        theme: () => { toggleTheme(); return `Switched theme to <span class="ok">${document.documentElement.dataset.theme.toUpperCase()} COURT</span>.`; },
+        rally: () => { setTimeout(() => { goToScene(0, true); setRallyMode(true); }, 250); return `Launching <span class="ok">FULLSCREEN RALLY MODE</span>...`; }
+      };
+
+      printTerm(`<span class="dim">Welcome to SV-OS v2.6 — Hyderabad, IN.</span>`);
+      printTerm(`Type <span class="ok">help</span> or tap a quick command chip below.`);
+
+      function runTermCmd(raw) {
+        const cmd = raw.trim().toLowerCase();
+        if (!cmd) return;
+        printTerm(`<span class="prompt">$</span> ${cmd.replace(/[<>]/g, '')}`);
+        sfx.click();
+        if (cmd === 'clear') {
+          termBody.innerHTML = '';
+          return;
+        }
+        if (termCommands[cmd]) printTerm(termCommands[cmd]());
+        else printTerm(`<span class="hi">Command not found:</span> ${cmd.replace(/[<>]/g, '')}. Try <span class="ok">help</span>.`);
+      }
+
+      document.getElementById('term-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        runTermCmd(termInput.value);
+        termInput.value = '';
+      });
+      document.querySelectorAll('.term-chip').forEach((c) => {
+        c.addEventListener('click', () => runTermCmd(c.dataset.cmd));
+      });
+
+      // Clipboard copy & flip card
+      function copyText(text, label) {
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+        sfx.copy();
+        showToast(`${label} copied`);
+      }
+      document.getElementById('copy-email').addEventListener('click', () => copyText('sricharanvissavajjula@gmail.com', 'Email'));
+      document.getElementById('copy-phone').addEventListener('click', () => copyText('+91-8186919646', 'Phone'));
+
+      const flipCard = document.getElementById('contact-flip-card');
+      const flipBtn = document.getElementById('btn-flip-contact');
+      flipBtn.addEventListener('click', () => {
+        const flipped = flipCard.classList.toggle('is-flipped');
+        flipBtn.textContent = flipped ? '← Back to Channels' : 'Flip to Compose Note ↻';
+        sfx.whoosh();
+      });
+
+      document.getElementById('quick-mail-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const from = document.getElementById('mail-from').value.trim();
+        const msg = document.getElementById('mail-msg').value.trim();
+        const subject = encodeURIComponent(`Portfolio Inquiry from ${from}`);
+        const body = encodeURIComponent(`${msg}\n\n— ${from}`);
+        window.location.href = `mailto:sricharanvissavajjula@gmail.com?subject=${subject}&body=${body}`;
+        showToast('Opening email draft...');
+        sfx.score();
+      });
+
+      /* =====================================================================
+         COMMAND PALETTE (⌘K / Ctrl+K)
+         ===================================================================== */
+      const cmdBackdrop = document.getElementById('cmd-backdrop');
+      const cmdInput = document.getElementById('cmd-input');
+      const cmdList = document.getElementById('cmd-list');
+      const commands = [
+        { label: 'Jump to 01 · Arena (Tennis Rally)', hint: '1', action: () => goToScene(0) },
+        { label: 'Jump to 02 · Racketmates App Preview', hint: '2', action: () => goToScene(1) },
+        { label: 'Jump to 03 · Experience Card Deck', hint: '3', action: () => goToScene(2) },
+        { label: 'Jump to 04 · Interactive Projects Lab', hint: '4', action: () => goToScene(3) },
+        { label: 'Jump to 05 · Skill Physics Constellation', hint: '5', action: () => goToScene(4) },
+        { label: 'Jump to 06 · Terminal & Contact Card', hint: '6', action: () => goToScene(5) },
+        { label: 'Play Fullscreen Rally Mini-Game', hint: 'PLAY', action: () => { goToScene(0, true); setRallyMode(true); } },
+        { label: 'Toggle Night Court / Day Court Theme', hint: 'THEME', action: toggleTheme },
+        { label: 'Copy Email Address', hint: 'COPY', action: () => copyText('sricharanvissavajjula@gmail.com', 'Email') },
+        { label: 'Open Racketmates Website', hint: '↗', action: () => window.open('https://racketmatesapp.com/', '_blank', 'noopener') },
+        { label: 'Open LinkedIn Profile', hint: '↗', action: () => window.open('https://www.linkedin.com/in/sricharan-vissavajjula-b78077189/', '_blank', 'noopener') }
+      ];
+
+      function renderCmdList(q = '') {
+        const filtered = commands.filter((c) => c.label.toLowerCase().includes(q.toLowerCase()));
+        cmdList.innerHTML = filtered.map((c, i) =>
+          `<button class="cmd-item ${i === 0 ? 'is-selected' : ''}" data-cidx="${commands.indexOf(c)}">
+            <span>${c.label}</span><span>${c.hint}</span>
+          </button>`
+        ).join('');
+        cmdList.querySelectorAll('.cmd-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            commands[Number(btn.dataset.cidx)].action();
+            toggleCmd(false);
+          });
+        });
+      }
+
+      function toggleCmd(force) {
+        const open = typeof force === 'boolean' ? force : !cmdBackdrop.classList.contains('is-open');
+        cmdBackdrop.classList.toggle('is-open', open);
+        if (open) {
+          cmdInput.value = '';
+          renderCmdList();
+          setTimeout(() => cmdInput.focus(), 40);
+          sfx.click();
+        }
+      }
+      document.getElementById('btn-cmd').addEventListener('click', () => toggleCmd(true));
+      cmdBackdrop.addEventListener('click', (e) => { if (e.target === cmdBackdrop) toggleCmd(false); });
+      cmdInput.addEventListener('input', () => renderCmdList(cmdInput.value));
+      cmdInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const first = cmdList.querySelector('.cmd-item');
+          if (first) first.click();
+        }
+      });
+
+      // Set initial scene positions cleanly
+      goToScene(0, true);
+    })();
+  </script>
+</body>
+</html>
