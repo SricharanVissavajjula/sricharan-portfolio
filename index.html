@@ -2117,6 +2117,310 @@
       .prod-list { grid-template-columns: 1fr; }
       .cursor-ring, .cursor-dot { display: none !important; }
     }
+    /* =====================================================================
+       RALLY PET — INTERACTIVE TENNIS-BALL BOT
+       ===================================================================== */
+    .pet-root {
+      position: fixed;
+      right: 20px;
+      bottom: 84px;
+      width: 72px;
+      height: 72px;
+      z-index: 65;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.4s var(--ease-out-expo), bottom 0.35s var(--ease-out-expo);
+    }
+    .pet-root.is-hidden { display: none; }
+
+    /* Stay safely out of the way during active Rally game */
+    body.rally-mode .pet-root {
+      bottom: 18px;
+      right: 18px;
+      opacity: 0.35;
+      transform: scale(0.72);
+    }
+    body.rally-mode .pet-root.is-celebrating {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+    body.rally-mode .pet-btn,
+    body.rally-mode .pet-menu {
+      pointer-events: none !important;
+    }
+
+    .pet-btn {
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      pointer-events: auto;
+      position: relative;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      transition: transform 0.2s var(--ease-spring);
+    }
+    .pet-btn:focus-visible {
+      outline: 2.5px solid var(--clay);
+      outline-offset: 4px;
+    }
+    .pet-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.28));
+      transform-origin: 50% 88%;
+      animation: petIdleBounce 2.8s ease-in-out infinite;
+    }
+    html[data-theme="day"] .pet-svg {
+      filter: drop-shadow(0 7px 14px rgba(17, 27, 21, 0.22));
+    }
+
+    .pet-body-fill { fill: var(--lime); stroke: var(--ink); stroke-width: 2.4; }
+    .pet-seam { fill: none; stroke: var(--lime-ink); stroke-width: 2; stroke-linecap: round; opacity: 0.26; }
+    .pet-shine { fill: #ffffff; opacity: 0.24; }
+    .pet-eye-bg { fill: #ffffff; stroke: var(--lime-ink); stroke-width: 1.6; }
+    .pet-pupil { fill: #0e140e; transition: transform 0.08s linear; }
+    .pet-catchlight { fill: #ffffff; }
+    .pet-lid { fill: var(--lime); transform-box: fill-box; transform-origin: center top; transform: scaleY(0); transition: transform 0.09s ease; }
+    .pet-root.is-blinking .pet-lid { transform: scaleY(1); }
+    .pet-sleep-eye { fill: none; stroke: var(--lime-ink); stroke-width: 2.4; stroke-linecap: round; opacity: 0; }
+    .pet-cheek { fill: var(--clay); opacity: 0.42; }
+    .pet-mouth { fill: none; stroke: var(--lime-ink); stroke-width: 2; stroke-linecap: round; }
+    .pet-foot { fill: var(--ink); stroke: var(--bg); stroke-width: 1.4; transform-box: fill-box; transform-origin: center top; }
+    .pet-antenna-stem { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+    .pet-antenna-bob { fill: var(--clay); stroke: var(--ink); stroke-width: 1.6; }
+    .pet-antenna { transform-box: fill-box; transform-origin: 50% 100%; animation: petAntennaSway 3.4s ease-in-out infinite; }
+    .pet-sparkles { opacity: 0; pointer-events: none; }
+
+    /* Sleep state */
+    .pet-root.is-asleep .pet-svg { animation: petSleepBreathe 3.8s ease-in-out infinite; }
+    .pet-root.is-asleep .pet-eye-open { opacity: 0; }
+    .pet-root.is-asleep .pet-sleep-eye { opacity: 1; }
+    .pet-zzz {
+      position: absolute;
+      top: -12px;
+      right: -4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      opacity: 0;
+      pointer-events: none;
+      letter-spacing: 0.04em;
+    }
+    .pet-root.is-asleep .pet-zzz {
+      animation: petZzzFloat 2.4s ease-in-out infinite;
+    }
+
+    /* Happy jump & celebrate */
+    .pet-root.is-jumping .pet-svg {
+      animation: petHappyJump 0.56s var(--ease-out-expo);
+    }
+    .pet-root.is-celebrating .pet-svg {
+      animation: petCelebrate 0.9s var(--ease-out-expo);
+    }
+    .pet-root.is-celebrating .pet-sparkles {
+      animation: petSparkPop 0.9s ease-out forwards;
+    }
+
+    @keyframes petIdleBounce {
+      0%, 100% { transform: translateY(0) scaleY(1) scaleX(1); }
+      50% { transform: translateY(-4px) scaleY(1.03) scaleX(0.98); }
+    }
+    @keyframes petSleepBreathe {
+      0%, 100% { transform: translateY(2px) scaleY(0.96) scaleX(1.03); }
+      50% { transform: translateY(0) scaleY(1) scaleX(1); }
+    }
+    @keyframes petAntennaSway {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(7deg); }
+    }
+    @keyframes petHappyJump {
+      0%   { transform: translateY(0) scale(1, 1); }
+      18%  { transform: translateY(3px) scale(1.12, 0.86); }
+      48%  { transform: translateY(-20px) scale(0.94, 1.1) rotate(-6deg); }
+      72%  { transform: translateY(-10px) scale(1.02, 0.98) rotate(4deg); }
+      100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+    }
+    @keyframes petCelebrate {
+      0%   { transform: translateY(0) rotate(0deg) scale(1); }
+      22%  { transform: translateY(-24px) rotate(-14deg) scale(1.14); }
+      45%  { transform: translateY(-10px) rotate(12deg) scale(1.08); }
+      68%  { transform: translateY(-18px) rotate(-8deg) scale(1.12); }
+      100% { transform: translateY(0) rotate(0deg) scale(1); }
+    }
+    @keyframes petSparkPop {
+      0%   { opacity: 0; transform: scale(0.5); }
+      28%  { opacity: 1; transform: scale(1.15); }
+      100% { opacity: 0; transform: scale(1.45) translateY(-6px); }
+    }
+    @keyframes petZzzFloat {
+      0%   { opacity: 0; transform: translate(0, 4px) scale(0.8); }
+      35%  { opacity: 0.9; }
+      100% { opacity: 0; transform: translate(6px, -14px) scale(1.1); }
+    }
+
+    /* Speech bubble */
+    .pet-bubble {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 10px);
+      width: max-content;
+      max-width: min(215px, calc(100vw - 44px));
+      padding: 8px 12px;
+      border-radius: 14px 14px 4px 14px;
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--line-strong);
+      box-shadow: var(--shadow-md);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.38;
+      opacity: 0;
+      transform: translateY(6px) scale(0.94);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.26s var(--ease-spring);
+    }
+    .pet-bubble.is-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .pet-bubble::after {
+      content: "";
+      position: absolute;
+      right: 16px;
+      bottom: -5px;
+      width: 9px;
+      height: 9px;
+      background: var(--bg-panel-solid);
+      border-right: 1px solid var(--line-strong);
+      border-bottom: 1px solid var(--line-strong);
+      transform: rotate(45deg);
+    }
+
+    /* Popover Menu */
+    .pet-menu {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 10px);
+      min-width: 138px;
+      padding: 6px;
+      border-radius: 16px;
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--line-strong);
+      box-shadow: var(--shadow-lg);
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      pointer-events: auto;
+    }
+    .pet-menu.is-open {
+      display: flex;
+      animation: popIn 0.2s var(--ease-out-expo);
+    }
+    .pet-menu-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: left;
+      padding: 8px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .pet-menu-item:hover,
+    .pet-menu-item:focus-visible {
+      background: var(--lime);
+      color: var(--lime-ink);
+      outline: none;
+    }
+
+    /* Tiny restore pill when Rally is hidden */
+    .pet-restore {
+      position: fixed;
+      right: 16px;
+      bottom: 84px;
+      z-index: 64;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-spring);
+    }
+    .pet-restore.is-visible { display: inline-flex; }
+    .pet-restore:hover,
+    .pet-restore:focus-visible {
+      color: var(--ink);
+      border-color: var(--lime);
+      transform: translateY(-1px);
+      outline: none;
+    }
+    .pet-restore-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--lime);
+    }
+    body.rally-mode .pet-restore { display: none !important; }
+
+    @media (max-width: 600px) {
+      .pet-root {
+        right: 10px;
+        bottom: 66px;
+        width: 48px;
+        height: 48px;
+      }
+      .pet-restore {
+        right: 10px;
+        bottom: 66px;
+        padding: 4px 8px;
+        font-size: 9.5px;
+      }
+      .pet-bubble {
+        font-size: 10px;
+        padding: 6px 10px;
+        max-width: min(190px, calc(100vw - 32px));
+      }
+      .pet-bubble::after { right: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pet-svg,
+      .pet-antenna,
+      .pet-root.is-asleep .pet-svg,
+      .pet-root.is-asleep .pet-zzz,
+      .pet-root.is-jumping .pet-svg,
+      .pet-root.is-celebrating .pet-svg,
+      .pet-root.is-celebrating .pet-sparkles,
+      .pet-menu.is-open {
+        animation: none !important;
+      }
+      .pet-pupil, .pet-bubble, .pet-root, .pet-btn, .pet-lid {
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2608,6 +2912,77 @@
     </div>
   </nav>
 
+  <!-- Rally the Tennis-Ball Bot Pet -->
+  <div class="pet-root" id="pet-root">
+    <div class="pet-bubble" id="pet-bubble" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div class="pet-menu" id="pet-menu" role="menu" aria-label="Rally quick menu">
+      <a class="pet-menu-item" role="menuitem" id="pet-act-resume" href="./Sricharan_Vissavajjula_Resume.pdf" download="Sricharan_Vissavajjula_Resume.pdf">
+        <span>Résumé</span><span>↓</span>
+      </a>
+      <button class="pet-menu-item" type="button" role="menuitem" id="pet-act-contact">
+        <span>Contact</span><span>→</span>
+      </button>
+      <button class="pet-menu-item" type="button" role="menuitem" id="pet-act-hide">
+        <span>Hide</span><span>×</span>
+      </button>
+    </div>
+    <button class="pet-btn" type="button" id="pet-btn" aria-label="Rally the tennis-ball bot — open quick menu" aria-expanded="false" aria-controls="pet-menu">
+      <span class="pet-zzz" aria-hidden="true">zZz</span>
+      <svg class="pet-svg" viewBox="0 0 80 86" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <!-- Sparkles for score celebration -->
+        <g class="pet-sparkles">
+          <circle cx="12" cy="18" r="3" fill="#eb5e34" />
+          <circle cx="69" cy="20" r="3.2" fill="#d4f044" stroke="#0e140e" stroke-width="0.9" />
+          <polygon points="40,1 42,6 47,6 43,9 44,14 40,11 36,14 37,9 33,6 38,6" fill="#f2b84b" />
+          <circle cx="16" cy="54" r="2.2" fill="#38c996" />
+          <circle cx="66" cy="52" r="2.4" fill="#eb5e34" />
+        </g>
+        <!-- Tiny feet -->
+        <ellipse class="pet-foot" cx="30" cy="76" rx="8" ry="4.8" />
+        <ellipse class="pet-foot" cx="50" cy="76" rx="8" ry="4.8" />
+        <!-- Swaying antenna -->
+        <g class="pet-antenna">
+          <line class="pet-antenna-stem" x1="40" y1="20" x2="40" y2="8" />
+          <circle class="pet-antenna-bob" cx="40" cy="6.5" r="4.2" />
+        </g>
+        <!-- Tennis-ball body -->
+        <circle class="pet-body-fill" cx="40" cy="48" r="28" />
+        <!-- Curved tennis-ball seams -->
+        <path class="pet-seam" d="M 16 34 C 28 38, 28 58, 16 62" />
+        <path class="pet-seam" d="M 64 34 C 52 38, 52 58, 64 62" />
+        <!-- Top highlight -->
+        <ellipse class="pet-shine" cx="30" cy="31" rx="8" ry="4" transform="rotate(-24 30 31)" />
+        <!-- Big open eyes -->
+        <g class="pet-eye-open">
+          <circle class="pet-eye-bg" cx="30.5" cy="46" r="8.2" />
+          <circle class="pet-eye-bg" cx="49.5" cy="46" r="8.2" />
+          <g class="pet-pupil-wrap" id="pet-pupil-l">
+            <circle class="pet-pupil" cx="30.5" cy="46" r="4.1" />
+            <circle class="pet-catchlight" cx="32" cy="44.2" r="1.5" />
+          </g>
+          <g class="pet-pupil-wrap" id="pet-pupil-r">
+            <circle class="pet-pupil" cx="49.5" cy="46" r="4.1" />
+            <circle class="pet-catchlight" cx="51" cy="44.2" r="1.5" />
+          </g>
+          <!-- Eyelids for periodic blink -->
+          <rect class="pet-lid" x="22" y="37.5" width="17" height="17" rx="8" />
+          <rect class="pet-lid" x="41" y="37.5" width="17" height="17" rx="8" />
+        </g>
+        <!-- Closed sleepy eyes -->
+        <path class="pet-sleep-eye" d="M 24.5 47 Q 30.5 52 36.5 47" />
+        <path class="pet-sleep-eye" d="M 43.5 47 Q 49.5 52 55.5 47" />
+        <!-- Cheeks & smile -->
+        <ellipse class="pet-cheek" cx="22.5" cy="54.5" rx="3.4" ry="2.1" />
+        <ellipse class="pet-cheek" cx="57.5" cy="54.5" rx="3.4" ry="2.1" />
+        <path class="pet-mouth" d="M 36.5 57 Q 40 60.5 43.5 57" />
+      </svg>
+    </button>
+  </div>
+  <button class="pet-restore" type="button" id="pet-restore" aria-label="Show Rally the tennis-ball bot">
+    <span class="pet-restore-dot" aria-hidden="true"></span>
+    <span>Rally</span>
+  </button>
+
   <!-- Command Palette -->
   <div class="cmd-backdrop" id="cmd-backdrop" role="dialog" aria-modal="true" aria-label="Command Palette">
     <div class="cmd-modal">
@@ -2761,6 +3136,7 @@
           if (typeof runTermWelcomeOnce === 'function') runTermWelcomeOnce();
           setTimeout(() => document.getElementById('term-input')?.focus({ preventScroll: true }), 420);
         }
+        if (typeof petOnSceneChange === 'function') petOnSceneChange(currentScene);
       }
 
       document.querySelectorAll('[data-go]').forEach((el) => {
@@ -2783,6 +3159,7 @@
         }
         if (e.key === 'Escape') {
           if (cmdBackdrop.classList.contains('is-open')) toggleCmd(false);
+          else if (typeof isPetMenuOpen === 'function' && isPetMenuOpen()) closePetMenu(true);
           else if (rallyMode) setRallyMode(false);
           return;
         }
@@ -2973,12 +3350,14 @@
         }
         syncRallyHud();
         if (label) addCallout(label, x, y, col);
+        if (typeof petOnScore === 'function') petOnScore(rallyScore);
       }
 
       function setRallyMode(on) {
         rallyMode = on;
         document.body.classList.toggle('rally-mode', on);
         hud.classList.toggle('is-visible', on);
+        if (typeof petOnRallyMode === 'function') petOnRallyMode(on);
         if (on) {
           rallyScore = 0;
           rallyStreak = 0;
@@ -4460,6 +4839,233 @@
           if (first) first.click();
         }
       });
+
+      /* =====================================================================
+         RALLY PET — INTERACTIVE TENNIS-BALL BOT CONTROLLER
+         ===================================================================== */
+      const petRoot = document.getElementById('pet-root');
+      const petBtn = document.getElementById('pet-btn');
+      const petBubble = document.getElementById('pet-bubble');
+      const petMenu = document.getElementById('pet-menu');
+      const petRestore = document.getElementById('pet-restore');
+      const petPupilL = document.getElementById('pet-pupil-l');
+      const petPupilR = document.getElementById('pet-pupil-r');
+      const petReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      const petMessages = {
+        0: 'Hi! Want to rally?',
+        1: 'This is the app Sricharan works on.',
+        2: 'Flip through the cards!',
+        3: 'Go on, click the demos.',
+        4: 'Drag a bubble!',
+        5: 'Say hello, or grab the résumé.'
+      };
+
+      const PET_HIDE_KEY = 'sv_pet_hidden';
+      const PET_SLEEP_MS = 30000;
+      const petShownScenes = new Set();
+      let petHidden = localStorage.getItem(PET_HIDE_KEY) === '1';
+      let petBubbleTimer = null;
+      let petSleepTimer = null;
+      let petBlinkTimer = null;
+      let petJumpTimer = null;
+      let petCelebrateTimer = null;
+      let petCelebratedRun = false;
+
+      function isPetMenuOpen() {
+        return petMenu.classList.contains('is-open');
+      }
+
+      function closePetMenu(returnFocus = false) {
+        if (!isPetMenuOpen()) return;
+        petMenu.classList.remove('is-open');
+        petBtn.setAttribute('aria-expanded', 'false');
+        if (returnFocus) petBtn.focus({ preventScroll: true });
+      }
+
+      function hidePetBubble() {
+        clearTimeout(petBubbleTimer);
+        petBubble.classList.remove('is-open');
+      }
+
+      function showPetBubble(text, ms = 4000) {
+        if (petHidden || isPetMenuOpen() || !text) return;
+        clearTimeout(petBubbleTimer);
+        petBubble.textContent = text;
+        petBubble.classList.add('is-open');
+        petBubbleTimer = setTimeout(() => {
+          petBubble.classList.remove('is-open');
+        }, ms);
+      }
+
+      function triggerPetJump(cls = 'is-jumping', ms = 600) {
+        if (petReducedMotion.matches || petHidden) return;
+        clearTimeout(cls === 'is-celebrating' ? petCelebrateTimer : petJumpTimer);
+        petRoot.classList.remove(cls);
+        void petRoot.offsetWidth;
+        petRoot.classList.add(cls);
+        const t = setTimeout(() => petRoot.classList.remove(cls), ms);
+        if (cls === 'is-celebrating') petCelebrateTimer = t;
+        else petJumpTimer = t;
+      }
+
+      function applyPetHiddenState(hidden) {
+        petHidden = hidden;
+        petRoot.classList.toggle('is-hidden', hidden);
+        petRestore.classList.toggle('is-visible', hidden);
+        if (hidden) {
+          closePetMenu(false);
+          hidePetBubble();
+        }
+      }
+
+      function wakePetAndResetSleep() {
+        if (petRoot.classList.contains('is-asleep')) {
+          petRoot.classList.remove('is-asleep');
+        }
+        clearTimeout(petSleepTimer);
+        if (!petHidden) {
+          petSleepTimer = setTimeout(() => {
+            if (!isPetMenuOpen() && !rallyMode) {
+              petRoot.classList.add('is-asleep');
+              hidePetBubble();
+            }
+          }, PET_SLEEP_MS);
+        }
+      }
+
+      function updatePetEyes(clientX, clientY) {
+        if (petHidden || petRoot.classList.contains('is-asleep') || petReducedMotion.matches) return;
+        const rect = petBtn.getBoundingClientRect();
+        if (!rect.width) return;
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = clientX - cx;
+        const dy = clientY - cy;
+        const angle = Math.atan2(dy, dx);
+        const mag = Math.min(3.1, Math.hypot(dx, dy) / 55);
+        const ox = Math.cos(angle) * mag;
+        const oy = Math.sin(angle) * mag;
+        const tf = `translate(${ox.toFixed(2)}px, ${oy.toFixed(2)}px)`;
+        petPupilL.style.transform = tf;
+        petPupilR.style.transform = tf;
+      }
+
+      function schedulePetBlink() {
+        clearTimeout(petBlinkTimer);
+        const delay = 2600 + Math.random() * 3400;
+        petBlinkTimer = setTimeout(() => {
+          if (!petHidden && !petRoot.classList.contains('is-asleep') && !petReducedMotion.matches) {
+            petRoot.classList.add('is-blinking');
+            setTimeout(() => petRoot.classList.remove('is-blinking'), 150);
+          }
+          schedulePetBlink();
+        }, delay);
+      }
+
+      // Hooks reused by existing goToScene(), addPoints(), and setRallyMode()
+      function petOnSceneChange(sceneIdx) {
+        if (petHidden || rallyMode) return;
+        wakePetAndResetSleep();
+        if (!petShownScenes.has(sceneIdx) && petMessages[sceneIdx]) {
+          petShownScenes.add(sceneIdx);
+          setTimeout(() => {
+            if (currentScene === sceneIdx && !rallyMode && !isPetMenuOpen()) {
+              showPetBubble(petMessages[sceneIdx], 4000);
+            }
+          }, 340);
+        }
+      }
+
+      function petOnRallyMode(on) {
+        closePetMenu(false);
+        hidePetBubble();
+        if (on) {
+          petCelebratedRun = false;
+          petRoot.classList.remove('is-asleep');
+        } else {
+          wakePetAndResetSleep();
+        }
+      }
+
+      function petOnScore(score) {
+        if (petHidden || !rallyMode || petCelebratedRun) return;
+        if (score >= 5) {
+          petCelebratedRun = true;
+          triggerPetJump('is-celebrating', 950);
+          showPetBubble('Nice rally! 🎉', 2800);
+          sfx.score();
+        }
+      }
+
+      // Click / keyboard toggle menu + happy jump
+      petBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        wakePetAndResetSleep();
+        triggerPetJump('is-jumping', 600);
+        if (isPetMenuOpen()) {
+          closePetMenu(false);
+        } else {
+          hidePetBubble();
+          petMenu.classList.add('is-open');
+          petBtn.setAttribute('aria-expanded', 'true');
+          sfx.click();
+        }
+      });
+
+      document.getElementById('pet-act-resume').addEventListener('click', () => {
+        closePetMenu(false);
+        sfx.click();
+        showToast('Downloading Resume PDF...');
+      });
+      document.getElementById('pet-act-contact').addEventListener('click', () => {
+        closePetMenu(false);
+        goToScene(5);
+      });
+      document.getElementById('pet-act-hide').addEventListener('click', () => {
+        localStorage.setItem(PET_HIDE_KEY, '1');
+        applyPetHiddenState(true);
+        sfx.click();
+        petRestore.focus({ preventScroll: true });
+      });
+      petRestore.addEventListener('click', () => {
+        localStorage.removeItem(PET_HIDE_KEY);
+        applyPetHiddenState(false);
+        wakePetAndResetSleep();
+        triggerPetJump('is-jumping', 600);
+        sfx.click();
+        petBtn.focus({ preventScroll: true });
+        if (!petShownScenes.has(currentScene) && petMessages[currentScene]) {
+          petShownScenes.add(currentScene);
+          showPetBubble(petMessages[currentScene], 4000);
+        }
+      });
+
+      // Close menu on outside click
+      document.addEventListener('click', (e) => {
+        if (isPetMenuOpen() && !petRoot.contains(e.target)) {
+          closePetMenu(false);
+        }
+      });
+
+      // Eye tracking + activity wake listeners
+      window.addEventListener('pointermove', (e) => {
+        wakePetAndResetSleep();
+        updatePetEyes(e.clientX, e.clientY);
+      }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        wakePetAndResetSleep();
+        if (e.touches && e.touches[0]) {
+          updatePetEyes(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+      ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((evt) => {
+        window.addEventListener(evt, wakePetAndResetSleep, { passive: true });
+      });
+
+      applyPetHiddenState(petHidden);
+      schedulePetBlink();
+      wakePetAndResetSleep();
 
       // Set initial scene positions cleanly
       goToScene(0, true);
