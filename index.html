@@ -1145,11 +1145,12 @@
       overflow: hidden;
       transform-origin: center 80%;
       transition:
-        transform 0.65s var(--ease-out-expo),
-        opacity 0.48s var(--ease-snappy),
+        transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
         border-color 0.25s ease,
         box-shadow 0.35s ease;
       will-change: transform, opacity;
+      backface-visibility: hidden;
     }
     .exp-card::before {
       content: "";
@@ -1167,12 +1168,13 @@
       content: "";
       position: absolute;
       top: 0;
-      left: -130%;
-      width: 60%;
+      left: 0;
+      width: 58%;
       height: 100%;
       pointer-events: none;
       background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.14) 50%, transparent 100%);
-      transform: skewX(-18deg);
+      transform: translate3d(-165%, 0, 0) skewX(-18deg);
+      will-change: transform;
     }
     .exp-card.is-front {
       border-color: var(--lime);
@@ -1183,23 +1185,14 @@
     }
     .exp-card.is-front:hover::before { opacity: 1; }
     .exp-card.is-front.sheen::after {
-      animation: cardSheen 0.85s var(--ease-out-expo) forwards;
-    }
-    .exp-card.is-peeling {
-      animation: cardPeel 0.52s var(--ease-out-expo) forwards;
-      pointer-events: none;
+      animation: cardSheen 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .exp-card.is-tilting {
-      transition: border-color 0.25s ease, box-shadow 0.35s ease, transform 0.12s ease-out;
+      transition: border-color 0.25s ease, box-shadow 0.35s ease, transform 0.1s ease-out;
     }
     @keyframes cardSheen {
-      from { left: -130%; }
-      to { left: 165%; }
-    }
-    @keyframes cardPeel {
-      0%   { transform: translate3d(0, 0, 0) rotate(0deg) rotateY(0deg); opacity: 1; }
-      45%  { transform: translate3d(135px, -26px, 50px) rotate(13deg) rotateY(-18deg) scale(1.02); opacity: 0.92; }
-      100% { transform: translate3d(42px, 30px, -165px) rotate(6.6deg) scale(0.95); opacity: 0.35; }
+      from { transform: translate3d(-165%, 0, 0) skewX(-18deg); }
+      to   { transform: translate3d(290%, 0, 0) skewX(-18deg); }
     }
     @keyframes dossierIn {
       from { opacity: 0; transform: translateY(10px); }
@@ -1262,6 +1255,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      margin-top: 34px;
+      position: relative;
+      z-index: 10;
     }
     .era-dots {
       display: flex;
@@ -3270,41 +3266,59 @@
 
       let activeExp = 0;
       let isHoveringDeck = false;
+      let deckSwapSeq = 0;
+      const exitingCards = new Set();
       const deckEl = document.getElementById('exp-deck');
       const eraDotsEl = document.getElementById('era-dots');
       const cardEls = [];
       const dotEls = [];
 
-      function positionDeck(peelIdx = -1) {
-        experiences.forEach((ex, i) => {
+      function getSlotStyle(offset) {
+        const spread = isHoveringDeck ? 1.38 : 1;
+        const tx = offset * 14 * spread;
+        const ty = offset * 10 * spread;
+        const tz = -offset * 55;
+        const rot = offset === 0 ? 0 : offset * (isHoveringDeck ? 3.4 : 2.2);
+        return {
+          transform: `translate3d(${tx}px, ${ty}px, ${tz}px) rotate(${rot}deg)`,
+          zIndex: String(experiences.length - offset),
+          opacity: String(offset > 2 ? 0.35 : 1 - offset * 0.16)
+        };
+      }
+
+      function applySlot(card, offset, instant = false) {
+        const st = getSlotStyle(offset);
+        if (instant) card.style.transition = 'none';
+        card.style.transform = st.transform;
+        card.style.zIndex = st.zIndex;
+        card.style.opacity = st.opacity;
+        if (instant) {
+          void card.offsetWidth;
+          card.style.transition = '';
+        }
+      }
+
+      function positionDeck(skipIdx = -1, triggerSheen = false) {
+        experiences.forEach((_, i) => {
           const offset = (i - activeExp + experiences.length) % experiences.length;
           const card = cardEls[i];
-          const spread = isHoveringDeck ? 1.38 : 1;
-          const tx = offset * 14 * spread;
-          const ty = offset * 10 * spread;
-          const tz = -offset * 55;
-          const rot = offset === 0 ? 0 : offset * (isHoveringDeck ? 3.4 : 2.2);
-
-          card.classList.remove('is-peeling', 'sheen', 'is-tilting');
-          if (i === peelIdx) {
-            void card.offsetWidth;
-            card.classList.add('is-peeling');
-            card.style.zIndex = experiences.length + 1;
-          } else {
-            card.style.transform = `translate3d(${tx}px, ${ty}px, ${tz}px) rotate(${rot}deg)`;
-            card.style.zIndex = experiences.length - offset;
-            card.style.opacity = offset > 2 ? 0.35 : 1 - offset * 0.16;
+          card.classList.remove('is-tilting');
+          if (i !== skipIdx && !exitingCards.has(i)) {
+            applySlot(card, offset);
           }
-
-          card.classList.toggle('is-front', offset === 0);
-          if (offset === 0 && peelIdx !== -1) {
+          const isFront = offset === 0;
+          card.classList.toggle('is-front', isFront);
+          if (isFront && triggerSheen) {
+            card.classList.remove('sheen');
             void card.offsetWidth;
             card.classList.add('sheen');
+          } else if (!isFront) {
+            card.classList.remove('sheen');
           }
           card.querySelectorAll('.chip').forEach((chip) => {
-            chip.classList.toggle('hot', offset === 0);
+            chip.classList.toggle('hot', isFront);
           });
-          dotEls[i].classList.toggle('is-active', i === activeExp);
+          dotEls[i].classList.toggle('is-active', isFront);
         });
       }
 
@@ -3332,24 +3346,71 @@
       function switchExp(nextIdx) {
         if (nextIdx === activeExp) return;
         const prevIdx = activeExp;
+        const myToken = ++deckSwapSeq;
         activeExp = nextIdx;
         sfx.whoosh();
-        positionDeck(prevIdx);
+
+        const incoming = cardEls[nextIdx];
+        incoming.getAnimations().forEach((a) => a.cancel());
+        exitingCards.delete(nextIdx);
+        incoming.style.pointerEvents = '';
+
+        const outgoing = cardEls[prevIdx];
+        exitingCards.add(prevIdx);
+        outgoing.getAnimations().forEach((a) => a.cancel());
+        outgoing.classList.remove('is-tilting', 'sheen', 'is-front');
+        outgoing.style.pointerEvents = 'none';
+        outgoing.style.zIndex = String(experiences.length + 1);
+
+        // Immediately glide remaining cards smoothly forward
+        positionDeck(prevIdx, true);
         updateDossier(true);
-        setTimeout(() => {
-          const peeled = cardEls[prevIdx];
-          if (peeled) {
-            peeled.classList.remove('is-peeling');
-            const offset = (prevIdx - activeExp + experiences.length) % experiences.length;
-            const spread = isHoveringDeck ? 1.38 : 1;
-            peeled.style.transform = `translate3d(${offset * 14 * spread}px, ${offset * 10 * spread}px, ${-offset * 55}px) rotate(${offset * (isHoveringDeck ? 3.4 : 2.2)}deg)`;
-            peeled.style.zIndex = experiences.length - offset;
-            peeled.style.opacity = offset > 2 ? 0.35 : 1 - offset * 0.16;
+
+        // Phase 1: outgoing card glides smoothly up-left & fades out (zero z-index snap!)
+        const curT = getComputedStyle(outgoing).transform;
+        const curO = parseFloat(getComputedStyle(outgoing).opacity);
+        const exitAnim = outgoing.animate(
+          [
+            { transform: curT === 'none' ? 'translate3d(0, 0, 0) rotate(0deg)' : curT, opacity: Number.isNaN(curO) ? 1 : curO },
+            { transform: 'translate3d(-34px, -24px, 24px) rotate(-5.5deg) scale(0.97)', opacity: 0 }
+          ],
+          { duration: 240, easing: 'cubic-bezier(0.32, 0, 0.55, 1)', fill: 'forwards' }
+        );
+
+        exitAnim.oncancel = () => {
+          exitingCards.delete(prevIdx);
+          outgoing.style.pointerEvents = '';
+        };
+
+        exitAnim.onfinish = () => {
+          exitingCards.delete(prevIdx);
+          outgoing.style.pointerEvents = '';
+          const offset = (prevIdx - activeExp + experiences.length) % experiences.length;
+          const target = getSlotStyle(offset);
+          const spread = isHoveringDeck ? 1.38 : 1;
+          const startBack = `translate3d(${(offset * 14 * spread) + 12}px, ${(offset * 10 * spread) + 12}px, ${-offset * 55 - 24}px) rotate(${offset * (isHoveringDeck ? 3.4 : 2.2) + 1.2}deg) scale(0.95)`;
+
+          // Silently park behind deck while invisible (opacity 0), then cancel fill & settle in smoothly
+          outgoing.style.transition = 'none';
+          outgoing.style.zIndex = target.zIndex;
+          outgoing.style.transform = startBack;
+          outgoing.style.opacity = '0';
+          exitAnim.cancel();
+          void outgoing.offsetWidth;
+          outgoing.style.transition = '';
+
+          if (myToken !== deckSwapSeq && offset === 0) {
+            applySlot(outgoing, offset);
+            return;
           }
-        }, 520);
+
+          requestAnimationFrame(() => {
+            applySlot(outgoing, offset);
+          });
+        };
       }
 
-      // Mount persistent card DOM elements once so CSS 3D transitions fire smoothly
+      // Mount persistent card DOM elements once so GPU 3D transitions stay silky smooth
       experiences.forEach((ex, i) => {
         const card = document.createElement('div');
         card.className = 'exp-card';
@@ -3364,7 +3425,7 @@
           </div>
         `;
         card.addEventListener('pointermove', (e) => {
-          if (!card.classList.contains('is-front') || card.classList.contains('is-peeling')) return;
+          if (!card.classList.contains('is-front') || exitingCards.has(i)) return;
           const r = card.getBoundingClientRect();
           const x = (e.clientX - r.left) / r.width;
           const y = (e.clientY - r.top) / r.height;
@@ -3374,7 +3435,7 @@
           card.style.transform = `translate3d(0, -4px, 14px) rotateX(${(0.5 - y) * 10}deg) rotateY(${(x - 0.5) * 12}deg)`;
         });
         card.addEventListener('pointerleave', () => {
-          if (!card.classList.contains('is-front') || card.classList.contains('is-peeling')) return;
+          if (!card.classList.contains('is-front') || exitingCards.has(i)) return;
           card.classList.remove('is-tilting');
           card.style.transform = 'translate3d(0, 0, 0) rotate(0deg)';
         });
@@ -3395,14 +3456,14 @@
 
       deckEl.addEventListener('pointerenter', () => {
         isHoveringDeck = true;
-        positionDeck(-1);
+        positionDeck(-1, false);
       });
       deckEl.addEventListener('pointerleave', () => {
         isHoveringDeck = false;
-        positionDeck(-1);
+        positionDeck(-1, false);
       });
 
-      positionDeck(-1);
+      positionDeck(-1, false);
       updateDossier(false);
       document.getElementById('deck-next-btn').addEventListener('click', () => {
         switchExp((activeExp + 1) % experiences.length);
