@@ -666,20 +666,23 @@
 
     .rally-hud {
       position: fixed;
-      top: calc(var(--topbar-h) + 12px);
+      top: calc(var(--topbar-h) + 10px);
       left: 50%;
       transform: translateX(-50%);
       z-index: 50;
       display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
       align-items: center;
-      gap: 16px;
-      padding: 7px 18px;
+      gap: 12px;
+      padding: 7px 16px;
+      max-width: calc(100vw - 24px);
       border-radius: 999px;
       background: var(--bg-panel);
-      border: 1px solid var(--line);
-      backdrop-filter: blur(12px);
+      border: 1px solid var(--line-strong);
+      backdrop-filter: blur(14px);
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 10.5px;
       letter-spacing: 0.08em;
       color: var(--ink-muted);
       opacity: 0;
@@ -687,7 +690,27 @@
       transition: opacity 0.35s ease;
     }
     .rally-hud.is-visible { opacity: 1; pointer-events: auto; }
-    .rally-hud strong { color: var(--lime); font-size: 13px; }
+    .rally-hud strong { color: var(--lime); font-size: 12.5px; }
+    .rally-tier {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      background: rgba(212, 240, 68, 0.14);
+      color: var(--lime);
+      border: 1px solid rgba(212, 240, 68, 0.35);
+    }
+    .rally-tier.is-spin {
+      background: rgba(242, 184, 75, 0.16);
+      color: #f2b84b;
+      border-color: rgba(242, 184, 75, 0.45);
+    }
+    .rally-tier.is-smash {
+      background: rgba(235, 94, 52, 0.18);
+      color: #eb5e34;
+      border-color: rgba(235, 94, 52, 0.5);
+    }
     .rally-hud button {
       border: 1px solid var(--line-strong);
       background: transparent;
@@ -698,6 +721,16 @@
       padding: 4px 10px;
       border-radius: 999px;
       cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .rally-hud button:hover {
+      background: var(--bg-chip-hover);
+      border-color: var(--ink-muted);
+    }
+    .rally-hud button.is-active {
+      background: var(--lime);
+      color: var(--lime-ink);
+      border-color: transparent;
     }
 
     /* Fullscreen playable rally mode */
@@ -2110,9 +2143,12 @@
 
   <!-- Rally Mode HUD -->
   <div class="rally-hud" id="rally-hud">
-    <span>RALLY <strong id="rally-score">0</strong></span>
+    <span>SCORE <strong id="rally-score">0</strong></span>
+    <span>STREAK <strong id="rally-streak">x0</strong></span>
     <span>BEST <strong id="rally-best">0</strong></span>
-    <span>MOVE CURSOR / FINGER</span>
+    <span class="rally-tier" id="rally-tier">RALLY</span>
+    <button id="rally-mode-ai" class="is-active">AI MATCH</button>
+    <button id="rally-mode-solo">SOLO WALL</button>
     <button id="rally-exit">ESC EXIT</button>
   </div>
 
@@ -2846,15 +2882,74 @@
       resizeRally();
       window.addEventListener('resize', resizeRally);
 
-      const ball = { x: 240, y: 200, vx: 4.6, vy: 3.1, r: 9, trail: [] };
-      const player = { x: 0, y: 0, tx: -300, ty: -300, active: false };
+      const ball = { x: 240, y: 200, vx: 4.6, vy: 3.1, spin: 0, r: 9, trail: [], serveWait: 0, lastHitBy: 'none' };
+      const player = { x: 0, y: 0, tx: -300, ty: -300, vx: 0, vy: 0, active: false, hitCooldown: 0 };
+      const ai = { x: 300, y: 118, w: 120, h: 14, hitCooldown: 0 };
+      let rallyOpponent = 'ai'; // 'ai' | 'solo'
       let sparks = [];
+      let callouts = [];
+      let shakeAmt = 0;
+      let courtFlash = 0;
+      let courtFlashCol = '#d4f044';
       let rallyScore = 0;
+      let rallyStreak = 0;
       let rallyBest = Number(localStorage.getItem('sv_rally_best') || 0);
+      let newBestAnnounced = false;
       const hud = document.getElementById('rally-hud');
       const scoreEl = document.getElementById('rally-score');
+      const streakEl = document.getElementById('rally-streak');
       const bestEl = document.getElementById('rally-best');
+      const tierEl = document.getElementById('rally-tier');
+      const btnAi = document.getElementById('rally-mode-ai');
+      const btnSolo = document.getElementById('rally-mode-solo');
       bestEl.textContent = rallyBest;
+
+      function getTier(streak) {
+        if (streak >= 10) return { key: 'smash', label: 'SMASH', color: '#eb5e34', trailRgb: '235,94,52', maxSpeed: 15, aiSpeed: 8.1 };
+        if (streak >= 5) return { key: 'spin', label: 'SPIN', color: '#f2b84b', trailRgb: '242,184,75', maxSpeed: 13.2, aiSpeed: 6.6 };
+        return { key: 'rally', label: 'RALLY', color: null, trailRgb: null, maxSpeed: 11.4, aiSpeed: 5.2 };
+      }
+
+      function syncRallyHud() {
+        scoreEl.textContent = String(rallyScore);
+        streakEl.textContent = `x${rallyStreak}`;
+        const t = getTier(rallyStreak);
+        tierEl.textContent = t.label;
+        tierEl.className = 'rally-tier' + (t.key !== 'rally' ? ` is-${t.key}` : '');
+        btnAi.classList.toggle('is-active', rallyOpponent === 'ai');
+        btnSolo.classList.toggle('is-active', rallyOpponent === 'solo');
+      }
+
+      function addCallout(text, x, y, color) {
+        callouts.push({ text, x, y, vy: -1.3, life: 1, color });
+      }
+
+      function serveBall(towardPlayer = true, delay = 22) {
+        ball.x = rW * 0.5;
+        ball.y = rH * 0.42;
+        const dirX = (Math.random() < 0.5 ? -1 : 1) * (2.6 + Math.random() * 2.2);
+        ball.vx = dirX;
+        ball.vy = towardPlayer ? 4.8 : -4.8;
+        ball.spin = 0;
+        ball.trail = [];
+        ball.serveWait = delay;
+        ball.lastHitBy = 'none';
+      }
+
+      function addPoints(pts, label, x, y, col) {
+        rallyScore += pts;
+        if (rallyScore > rallyBest) {
+          if (!newBestAnnounced && rallyBest > 0) {
+            newBestAnnounced = true;
+            addCallout('NEW BEST!', rW * 0.5, rH * 0.52, '#d4f044');
+          }
+          rallyBest = rallyScore;
+          localStorage.setItem('sv_rally_best', String(rallyBest));
+          bestEl.textContent = String(rallyBest);
+        }
+        syncRallyHud();
+        if (label) addCallout(label, x, y, col);
+      }
 
       function setRallyMode(on) {
         rallyMode = on;
@@ -2862,24 +2957,51 @@
         hud.classList.toggle('is-visible', on);
         if (on) {
           rallyScore = 0;
-          scoreEl.textContent = '0';
-          ball.x = rW * 0.5;
-          ball.y = rH * 0.35;
-          ball.vx = 5.4;
-          ball.vy = 4.2;
+          rallyStreak = 0;
+          newBestAnnounced = false;
+          callouts = [];
+          sparks = [];
+          ai.x = rW * 0.5;
+          ai.y = Math.max(138, Math.min(164, rH * 0.21));
+          ai.w = Math.max(88, Math.min(132, rW * 0.11));
+          syncRallyHud();
+          serveBall(true, 16);
+          addCallout(rallyOpponent === 'ai' ? 'AI MATCH — SERVE!' : 'SOLO WALL — SERVE!', rW * 0.5, rH * 0.46, '#d4f044');
           sfx.score();
         }
       }
-      document.getElementById('btn-play-rally').addEventListener('click', () => {
-        setRallyMode(true);
-      });
+      document.getElementById('btn-play-rally').addEventListener('click', () => setRallyMode(true));
       document.getElementById('rally-exit').addEventListener('click', () => setRallyMode(false));
+      btnAi.addEventListener('click', () => {
+        rallyOpponent = 'ai';
+        rallyStreak = 0;
+        syncRallyHud();
+        serveBall(true, 18);
+        addCallout('VS AI', rW * 0.5, rH * 0.46, '#eb5e34');
+        sfx.click();
+      });
+      btnSolo.addEventListener('click', () => {
+        rallyOpponent = 'solo';
+        rallyStreak = 0;
+        syncRallyHud();
+        serveBall(true, 18);
+        addCallout('SOLO WALL', rW * 0.5, rH * 0.46, '#38c996');
+        sfx.click();
+      });
 
       rCanvas.addEventListener('pointermove', (e) => {
         player.tx = e.clientX;
         player.ty = e.clientY;
         player.active = true;
       });
+      rCanvas.addEventListener('touchmove', (e) => {
+        if (!rallyMode) return;
+        e.preventDefault();
+        const t = e.touches[0];
+        player.tx = t.clientX;
+        player.ty = t.clientY;
+        player.active = true;
+      }, { passive: false });
       window.addEventListener('pointermove', (e) => {
         if (currentScene !== 0) return;
         player.tx = e.clientX;
@@ -2896,7 +3018,7 @@
       function spawnSparks(x, y, color, count = 12) {
         for (let i = 0; i < count; i++) {
           const a = Math.random() * Math.PI * 2;
-          const sp = 1.5 + Math.random() * 4.5;
+          const sp = 1.6 + Math.random() * 5;
           sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, c: color });
         }
       }
@@ -2905,30 +3027,25 @@
         ctx.save();
         ctx.strokeStyle = lineColor;
         ctx.lineWidth = 1.5;
-        // Perspective championship court lines
         const padX = Math.max(24, w * 0.08);
         const padY = Math.max(40, h * 0.14);
         const cw = w - padX * 2;
         const ch = h - padY * 2;
         ctx.strokeRect(padX, padY, cw, ch);
-        // Doubles alleys
         const alley = cw * 0.09;
         ctx.beginPath();
         ctx.moveTo(padX + alley, padY);
         ctx.lineTo(padX + alley, padY + ch);
         ctx.moveTo(padX + cw - alley, padY);
         ctx.lineTo(padX + cw - alley, padY + ch);
-        // Center net
         ctx.moveTo(padX, h / 2);
         ctx.lineTo(padX + cw, h / 2);
-        // Service boxes
         ctx.moveTo(padX + alley, padY + ch * 0.24);
         ctx.lineTo(padX + cw - alley, padY + ch * 0.24);
         ctx.moveTo(padX + alley, padY + ch * 0.76);
         ctx.lineTo(padX + cw - alley, padY + ch * 0.76);
         ctx.moveTo(w / 2, padY + ch * 0.24);
         ctx.lineTo(w / 2, padY + ch * 0.76);
-        // Center marks
         ctx.moveTo(w / 2, padY);
         ctx.lineTo(w / 2, padY + 12);
         ctx.moveTo(w / 2, padY + ch);
@@ -2937,87 +3054,255 @@
         ctx.restore();
       }
 
+      function drawRacket(ctx, x, y, vx, vy, color, isNight) {
+        ctx.save();
+        ctx.translate(x, y);
+        const tilt = Math.max(-0.55, Math.min(0.55, vx * 0.032));
+        ctx.rotate(tilt);
+
+        // Grip / handle
+        ctx.strokeStyle = isNight ? 'rgba(242,240,230,0.65)' : 'rgba(17,27,21,0.65)';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 32);
+        ctx.lineTo(0, 56);
+        ctx.stroke();
+
+        // Throat V
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-10, 24);
+        ctx.lineTo(0, 36);
+        ctx.lineTo(10, 24);
+        ctx.stroke();
+
+        // String bed hint
+        ctx.strokeStyle = isNight ? 'rgba(242,240,230,0.16)' : 'rgba(17,27,21,0.15)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let sx = -18; sx <= 18; sx += 9) {
+          ctx.moveTo(sx, -24);
+          ctx.lineTo(sx, 24);
+        }
+        for (let sy = -18; sy <= 18; sy += 9) {
+          ctx.moveTo(-26, sy);
+          ctx.lineTo(26, sy);
+        }
+        ctx.stroke();
+
+        // Oval head frame
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 34, 28, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+      }
+
       function loopRally() {
         if (currentScene === 0) {
           const isNight = document.documentElement.dataset.theme === 'night';
-          rCtx.clearRect(0, 0, rW, rH);
+          rCtx.save();
+          if (shakeAmt > 0.2) {
+            rCtx.translate((Math.random() - 0.5) * shakeAmt, (Math.random() - 0.5) * shakeAmt);
+            shakeAmt *= 0.82;
+          } else shakeAmt = 0;
+
+          rCtx.clearRect(-20, -20, rW + 40, rH + 40);
           const lineCol = isNight ? 'rgba(242,240,230,0.08)' : 'rgba(17,27,21,0.09)';
-          const ballCol = isNight ? '#d4f044' : '#d94c24';
+          const baseBallCol = isNight ? '#d4f044' : '#d94c24';
+          const tier = getTier(rallyMode ? rallyStreak : 0);
+          const ballCol = (rallyMode && tier.color) ? tier.color : baseBallCol;
           const clayCol = '#eb5e34';
 
           drawCourt(rCtx, rW, rH, lineCol);
 
-          // Update paddle follower
-          player.x += (player.tx - player.x) * 0.28;
-          player.y += (player.ty - player.y) * 0.28;
+          // Soft court flash on winner / smash
+          if (courtFlash > 0.01) {
+            rCtx.fillStyle = courtFlashCol;
+            rCtx.globalAlpha = courtFlash * 0.12;
+            rCtx.fillRect(0, 0, rW, rH);
+            rCtx.globalAlpha = 1;
+            courtFlash *= 0.88;
+          }
 
-          // Update ball
-          ball.x += ball.vx;
-          ball.y += ball.vy;
-          if (ball.x - ball.r < 12) { ball.x = 12 + ball.r; ball.vx = Math.abs(ball.vx); spawnSparks(ball.x, ball.y, lineCol, 6); }
-          if (ball.x + ball.r > rW - 12) { ball.x = rW - 12 - ball.r; ball.vx = -Math.abs(ball.vx); spawnSparks(ball.x, ball.y, lineCol, 6); }
-          if (ball.y - ball.r < 12) { ball.y = 12 + ball.r; ball.vy = Math.abs(ball.vy); spawnSparks(ball.x, ball.y, ballCol, 6); }
-          if (ball.y + ball.r > rH - 12) {
-            ball.y = rH - 12 - ball.r;
-            ball.vy = -Math.abs(ball.vy);
-            if (rallyMode && rallyScore > 0) {
-              rallyScore = 0;
-              scoreEl.textContent = '0';
-              spawnSparks(ball.x, ball.y, clayCol, 16);
+          // Update player paddle + velocity for spin transfer
+          const prevPx = player.x;
+          const prevPy = player.y;
+          player.x += (player.tx - player.x) * 0.34;
+          player.y += (player.ty - player.y) * 0.34;
+          player.vx = player.x - prevPx;
+          player.vy = player.y - prevPy;
+          if (player.hitCooldown > 0) player.hitCooldown--;
+          if (ai.hitCooldown > 0) ai.hitCooldown--;
+
+          // Keep AI paddle on top baseline in AI Match mode
+          if (rallyMode && rallyOpponent === 'ai') {
+            ai.y = Math.max(138, Math.min(164, rH * 0.21));
+            ai.w = Math.max(88, Math.min(132, rW * 0.11));
+            const targetX = ball.vy < 0 ? ball.x : rW * 0.5;
+            const dxAi = targetX - ai.x;
+            const aiStep = Math.sign(dxAi) * Math.min(Math.abs(dxAi) * 0.16, tier.aiSpeed);
+            ai.x = Math.max(ai.w / 2 + 20, Math.min(rW - ai.w / 2 - 20, ai.x + aiStep));
+          }
+
+          // Ball movement & Magnus curve spin
+          if (ball.serveWait > 0) {
+            ball.serveWait--;
+          } else {
+            if (rallyMode && Math.abs(ball.spin) > 0.02) {
+              ball.vx += ball.spin * 0.085;
+              ball.spin *= 0.985;
+            }
+            ball.x += ball.vx;
+            ball.y += ball.vy;
+          }
+
+          // Side walls
+          if (ball.x - ball.r < 14) { ball.x = 14 + ball.r; ball.vx = Math.abs(ball.vx); ball.spin *= -0.6; spawnSparks(ball.x, ball.y, lineCol, 6); }
+          if (ball.x + ball.r > rW - 14) { ball.x = rW - 14 - ball.r; ball.vx = -Math.abs(ball.vx); ball.spin *= -0.6; spawnSparks(ball.x, ball.y, lineCol, 6); }
+
+          // Top boundary (winner past AI vs solo wall rebound)
+          if (ball.y - ball.r < 14) {
+            if (rallyMode && rallyOpponent === 'ai' && ball.lastHitBy === 'player') {
+              courtFlash = 1;
+              courtFlashCol = ballCol;
+              shakeAmt = 6;
+              spawnSparks(ball.x, 18, ballCol, 24);
+              addPoints(25, 'WINNER! +25', Math.max(90, Math.min(rW - 90, ball.x)), 84, ballCol);
+              sfx.score();
+              serveBall(true, 26);
+            } else {
+              ball.y = 14 + ball.r;
+              ball.vy = Math.abs(ball.vy);
+              spawnSparks(ball.x, ball.y, ballCol, 6);
+              if (rallyMode) playTone(240, 0.04, 'sine', 0.03);
             }
           }
 
-          // Cursor racket collision!
-          if (player.active) {
+          // Bottom boundary
+          if (ball.y + ball.r > rH - 14) {
+            if (rallyMode) {
+              const hadStreak = rallyStreak > 0;
+              rallyStreak = 0;
+              syncRallyHud();
+              spawnSparks(ball.x, rH - 16, clayCol, 18);
+              if (hadStreak) {
+                addCallout('OUT!', Math.max(60, Math.min(rW - 60, ball.x)), rH - 58, clayCol);
+                playTone(170, 0.14, 'triangle', 0.05, 95);
+              }
+              serveBall(true, 24);
+            } else {
+              ball.y = rH - 14 - ball.r;
+              ball.vy = -Math.abs(ball.vy);
+            }
+          }
+
+          // AI paddle collision
+          if (rallyMode && rallyOpponent === 'ai' && ai.hitCooldown === 0 && ball.vy < 0 && ball.serveWait === 0) {
+            const withinX = Math.abs(ball.x - ai.x) <= ai.w / 2 + ball.r;
+            const withinY = Math.abs(ball.y - ai.y) <= ai.h / 2 + ball.r + 4;
+            if (withinX && withinY) {
+              const offset = (ball.x - ai.x) / (ai.w / 2);
+              const speed = Math.min(tier.maxSpeed * 0.92, Math.hypot(ball.vx, ball.vy) + 0.25);
+              ball.vx = offset * (speed * 0.68) + (Math.random() - 0.5) * 1.4;
+              ball.vy = Math.max(4.4, Math.sqrt(Math.max(4, speed * speed - ball.vx * ball.vx)));
+              ball.y = ai.y + ai.h / 2 + ball.r + 2;
+              ball.spin = -offset * 0.7;
+              ball.lastHitBy = 'ai';
+              ai.hitCooldown = 12;
+              spawnSparks(ball.x, ball.y, clayCol, 10);
+              playTone(230, 0.06, 'triangle', 0.045, 130);
+            }
+          }
+
+          // Player racket collision + velocity spin transfer!
+          if (player.active && player.hitCooldown === 0 && ball.serveWait === 0) {
             const dx = ball.x - player.x;
             const dy = ball.y - player.y;
             const dist = Math.hypot(dx, dy);
-            const hitR = rallyMode ? 48 : 42;
+            const hitR = rallyMode ? 44 : 40;
             if (dist < hitR + ball.r && dist > 0.1) {
               const nx = dx / dist;
               const ny = dy / dist;
-              const speed = Math.min(rallyMode ? 12.5 : 8.5, Math.hypot(ball.vx, ball.vy) + (rallyMode ? 0.35 : 0.08));
-              ball.vx = nx * speed;
-              ball.vy = ny * speed;
+              const swingBoost = Math.min(2.6, Math.hypot(player.vx, player.vy) * 0.14);
+              const speed = Math.min(
+                rallyMode ? tier.maxSpeed : 8.5,
+                Math.max(6.2, Math.hypot(ball.vx, ball.vy) + (rallyMode ? 0.35 : 0.08) + swingBoost * 0.35)
+              );
+              if (rallyMode) {
+                // Aim upward toward the court + transfer horizontal swing into spin!
+                ball.vx = nx * speed * 0.8 + player.vx * 0.18;
+                ball.vy = -Math.max(4.6, Math.abs(ny * speed) + 1.2);
+                const clampSpd = Math.hypot(ball.vx, ball.vy);
+                if (clampSpd > tier.maxSpeed) {
+                  ball.vx = (ball.vx / clampSpd) * tier.maxSpeed;
+                  ball.vy = (ball.vy / clampSpd) * tier.maxSpeed;
+                }
+                ball.spin = Math.max(-2.6, Math.min(2.6, player.vx * 0.095));
+                ball.lastHitBy = 'player';
+                player.hitCooldown = 10;
+                rallyStreak++;
+                const isSmash = rallyStreak >= 10 || swingBoost > 1.8;
+                const isSpin = Math.abs(ball.spin) > 1.05;
+                const pts = isSmash ? 15 : 10;
+                const call = isSmash ? 'SMASH!' : (isSpin ? 'SPIN!' : (rallyStreak % 5 === 0 ? `x${rallyStreak} STREAK!` : null));
+                const nextTier = getTier(rallyStreak);
+                const hitCol = nextTier.color || baseBallCol;
+                addPoints(pts, call, ball.x, ball.y - 24, hitCol);
+                if (isSmash) { shakeAmt = 5; courtFlash = 0.45; courtFlashCol = hitCol; }
+                spawnSparks(ball.x, ball.y, hitCol, isSmash ? 20 : 14);
+                sfx.hit(isSmash ? 1.35 : 1 + Math.min(rallyStreak * 0.04, 0.7));
+              } else {
+                ball.vx = nx * speed;
+                ball.vy = ny * speed;
+                spawnSparks(ball.x, ball.y, baseBallCol, 9);
+              }
               ball.x = player.x + nx * (hitR + ball.r + 2);
               ball.y = player.y + ny * (hitR + ball.r + 2);
-              spawnSparks(ball.x, ball.y, ballCol, rallyMode ? 16 : 9);
-              if (rallyMode) {
-                rallyScore++;
-                scoreEl.textContent = String(rallyScore);
-                if (rallyScore > rallyBest) {
-                  rallyBest = rallyScore;
-                  localStorage.setItem('sv_rally_best', String(rallyBest));
-                  bestEl.textContent = String(rallyBest);
-                }
-                sfx.hit(1 + Math.min(rallyScore * 0.04, 0.8));
-              }
             }
           }
 
-          ball.trail.push({ x: ball.x, y: ball.y });
-          if (ball.trail.length > 22) ball.trail.shift();
+          const maxTrail = (rallyMode && tier.key === 'smash') ? 32 : 24;
+          if (ball.serveWait === 0) ball.trail.push({ x: ball.x, y: ball.y });
+          while (ball.trail.length > maxTrail) ball.trail.shift();
 
-          // Draw ball trail
+          // Ball trail
+          const tRgb = (rallyMode && tier.trailRgb) ? tier.trailRgb : (isNight ? '212,240,68' : '217,76,36');
           for (let i = 0; i < ball.trail.length; i++) {
             const p = ball.trail[i];
             const ratio = i / ball.trail.length;
             rCtx.beginPath();
-            rCtx.arc(p.x, p.y, ball.r * ratio * 0.9, 0, Math.PI * 2);
-            rCtx.fillStyle = isNight
-              ? `rgba(212,240,68,${ratio * 0.28})`
-              : `rgba(217,76,36,${ratio * 0.24})`;
+            rCtx.arc(p.x, p.y, ball.r * ratio * (tier.key === 'smash' && rallyMode ? 1.08 : 0.9), 0, Math.PI * 2);
+            rCtx.fillStyle = `rgba(${tRgb},${ratio * 0.34})`;
             rCtx.fill();
           }
 
-          // Draw tennis ball with classic seam
+          // AI opponent paddle
+          if (rallyMode && rallyOpponent === 'ai') {
+            rCtx.save();
+            rCtx.fillStyle = clayCol;
+            const rx = ai.x - ai.w / 2;
+            const ry = ai.y - ai.h / 2;
+            rCtx.beginPath();
+            rCtx.roundRect(rx, ry, ai.w, ai.h, 99);
+            rCtx.fill();
+            rCtx.font = '700 9px "JetBrains Mono", ui-monospace, monospace';
+            rCtx.fillStyle = isNight ? 'rgba(242,240,230,0.45)' : 'rgba(17,27,21,0.5)';
+            rCtx.textAlign = 'center';
+            rCtx.fillText('AI', ai.x, ry - 8);
+            rCtx.restore();
+          }
+
+          // Tennis ball with classic seam
           rCtx.save();
           rCtx.translate(ball.x, ball.y);
           rCtx.beginPath();
           rCtx.arc(0, 0, ball.r, 0, Math.PI * 2);
           rCtx.fillStyle = ballCol;
           rCtx.fill();
-          rCtx.strokeStyle = isNight ? 'rgba(12,17,15,0.6)' : 'rgba(255,255,255,0.7)';
+          rCtx.strokeStyle = isNight ? 'rgba(12,17,15,0.6)' : 'rgba(255,255,255,0.75)';
           rCtx.lineWidth = 1.5;
           rCtx.beginPath();
           rCtx.arc(-ball.r * 0.65, 0, ball.r * 0.72, -0.9, 0.9);
@@ -3027,18 +3312,12 @@
           rCtx.stroke();
           rCtx.restore();
 
-          // Draw cursor racket ring in rally mode
+          // Stylized minimal racket around cursor in Rally Mode
           if (rallyMode && player.active) {
-            rCtx.save();
-            rCtx.beginPath();
-            rCtx.arc(player.x, player.y, 44, 0, Math.PI * 2);
-            rCtx.strokeStyle = ballCol;
-            rCtx.lineWidth = 2.5;
-            rCtx.stroke();
-            rCtx.restore();
+            drawRacket(rCtx, player.x, player.y, player.vx, player.vy, ballCol, isNight);
           }
 
-          // Draw sparks
+          // Sparks
           sparks = sparks.filter((s) => s.life > 0.03);
           for (const s of sparks) {
             s.x += s.vx;
@@ -3050,7 +3329,20 @@
             rCtx.fillStyle = s.c;
             rCtx.fillRect(s.x - 1.8, s.y - 1.8, 3.6, 3.6);
           }
+
+          // Floating callouts
+          callouts = callouts.filter((c) => c.life > 0.03);
+          rCtx.font = '800 13px "JetBrains Mono", ui-monospace, monospace';
+          rCtx.textAlign = 'center';
+          for (const c of callouts) {
+            c.y += c.vy;
+            c.life *= 0.955;
+            rCtx.globalAlpha = Math.min(1, c.life * 1.4);
+            rCtx.fillStyle = c.color;
+            rCtx.fillText(c.text, c.x, c.y);
+          }
           rCtx.globalAlpha = 1;
+          rCtx.restore();
         }
         requestAnimationFrame(loopRally);
       }
