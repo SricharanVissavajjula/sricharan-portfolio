@@ -1906,7 +1906,7 @@
     /* 3D Flip Contact Card */
     .flip-wrap {
       perspective: 1100px;
-      height: 300px;
+      height: 368px;
     }
     .flip-card {
       width: 100%;
@@ -1921,13 +1921,14 @@
       inset: 0;
       backface-visibility: hidden;
       border-radius: var(--radius-xl);
-      padding: 24px;
+      padding: 22px;
       border: 1px solid var(--line-strong);
       background: var(--bg-panel-solid);
       box-shadow: var(--shadow-lg);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 12px;
     }
     .flip-back {
       transform: rotateY(180deg);
@@ -1940,7 +1941,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 12px;
+      padding: 8.5px 12px;
       border-radius: 12px;
       background: var(--bg-chip);
       border: 1px solid var(--line);
@@ -1952,6 +1953,17 @@
       transition: border-color 0.2s ease, transform 0.2s var(--ease-spring);
     }
     .contact-row:hover { border-color: var(--lime); transform: translateX(3px); }
+    .contact-row.resume-row {
+      background: rgba(212, 240, 68, 0.12);
+      border-color: rgba(212, 240, 68, 0.34);
+      color: var(--lime);
+      font-weight: 700;
+    }
+    html[data-theme="day"] .contact-row.resume-row {
+      background: rgba(25, 77, 52, 0.1);
+      border-color: rgba(25, 77, 52, 0.28);
+      color: var(--lime);
+    }
     .contact-back-field {
       width: 100%;
       padding: 10px 12px;
@@ -2066,10 +2078,11 @@
     @media (max-width: 960px) {
       .home-overlay {
         grid-template-columns: 1fr;
-        align-content: center;
+        align-content: start;
         gap: 20px;
-        padding-top: calc(var(--topbar-h) + 10px);
+        padding: calc(var(--topbar-h) + 18px) 20px calc(var(--dock-h) + 28px);
         overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
       }
       .pass-stage { align-items: flex-start; }
       .player-pass { width: 100%; max-width: 400px; }
@@ -2090,14 +2103,15 @@
     }
 
     @media (max-width: 600px) {
-      .topbar { padding: 0 14px; }
+      .topbar { padding: 0 14px; background: linear-gradient(to bottom, var(--bg) 55%, transparent); }
       .brand-meta { display: none; }
       .icon-btn span.label-hide { display: none; }
       .kbd { display: none; }
-      .dock-btn { padding: 8px 10px; font-size: 10px; }
+      .dock-wrap { padding: 4px; max-width: calc(100vw - 12px); }
+      .dock-btn { padding: 7px 7px; font-size: 9.5px; letter-spacing: 0.01em; }
       .dock-btn .idx { display: none; }
       .dock-arrows { display: none; }
-      .hero-name { font-size: 2.85rem; }
+      .hero-name { font-size: clamp(2.05rem, 9.6vw, 2.85rem); }
       .hero-sub { font-size: 14px; }
       .rm-role-cards { grid-template-columns: 1fr; }
       .prod-list { grid-template-columns: 1fr; }
@@ -2185,9 +2199,10 @@
             <button class="btn" id="btn-play-rally" data-cursor="PLAY">
               <span>Play Rally</span>
             </button>
-            <button class="btn" data-go="3" data-cursor="LAB">
-              <span>Live Demos</span>
-            </button>
+            <a class="btn" href="./Sricharan_Vissavajjula_Resume.pdf" download="Sricharan_Vissavajjula_Resume.pdf" data-cursor="PDF">
+              <span>Resume PDF</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
+            </a>
           </div>
         </div>
 
@@ -2331,7 +2346,7 @@
       <div class="scene-inner">
         <div class="lab-header">
           <div>
-            <div class="eyebrow"><span class="bar"></span>Don't Just Read — Click Around</div>
+            <div class="eyebrow"><span class="bar"></span>Browser Recreations of My Angular &amp; React Projects</div>
             <h2 class="scene-title" style="margin-top: 10px;">Projects Lab</h2>
           </div>
           <div class="lab-tabs" role="tablist">
@@ -2344,8 +2359,8 @@
         <div class="lab-window">
           <div class="lab-bar">
             <div class="win-dots"><span></span><span></span><span></span></div>
-            <span id="lab-url">lab://angular-19/bus-booking-seat-picker</span>
-            <span id="lab-stack">Angular · TypeScript</span>
+            <span id="lab-url">Browser recreation of my Angular project</span>
+            <a href="https://github.com/SricharanVissavajjula" target="_blank" rel="noopener noreferrer" id="lab-stack" style="color: var(--lime); text-decoration: none; font-weight: 700;">GitHub ↗</a>
           </div>
 
           <!-- Demo 1: Bus Booking -->
@@ -2367,7 +2382,7 @@
 
             <div class="ticket-card">
               <div>
-                <div class="eyebrow">Flixbus-Inspired Replica · Live Flow</div>
+                <div class="eyebrow">Vanilla JS Browser Recreation · Flixbus-Inspired Flow</div>
                 <div class="ticket-route" id="bus-route-label">Hyderabad → Bengaluru</div>
               </div>
               <div class="ticket-meta">
@@ -2375,7 +2390,7 @@
                 <span id="bus-time-label">21:30 → 06:15</span>
               </div>
               <p style="font-size: 13px; color: var(--ink-soft);">
-                Built with Angular (v17–19) and a TypeScript-driven service layer featuring dynamic route search, seat selection, and booking confirmation.
+                Interactive browser recreation of my <strong>Angular (v17–19) / TypeScript</strong> bus booking project — modeling its dynamic route search, seat selection, and booking confirmation flow in plain HTML/CSS/JS.
               </p>
               <div class="ticket-total">
                 <span style="font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);">TOTAL FARE</span>
@@ -2400,16 +2415,16 @@
 
             <div class="ngrx-box">
               <div class="ngrx-header">
-                <span>NGRX STORE · <strong id="cart-count">0 ITEMS</strong></span>
+                <span>MOCK ACTION LOG · <strong id="cart-count">0 ITEMS</strong></span>
                 <span class="ngrx-total" id="cart-total">₹0</span>
               </div>
               <div style="font-size: 12px; color: var(--ink-soft);">
-                Gourmet Garden-inspired e-commerce replica using Angular (v17–19), <strong>NgRx</strong> state, and <strong>RxJS</strong> reactive streams.
+                Browser recreation (plain JS) of my <strong>Angular (v17–19) + NgRx + RxJS</strong> Gourmet Garden-inspired e-commerce project, illustrating its reactive filter &amp; cart flow.
               </div>
               <div class="ngrx-log" id="ngrx-log">
-                <div class="dim">// Action stream ready. Add an item to dispatch.</div>
+                <div class="dim">// Action log ready. Add an item to simulate dispatch.</div>
               </div>
-              <button class="btn" id="cart-clear-btn" style="height: 36px;">Dispatch [Cart] Clear</button>
+              <button class="btn" id="cart-clear-btn" style="height: 36px;">Simulate [Cart] Clear</button>
             </div>
           </div>
 
@@ -2417,9 +2432,9 @@
           <div class="lab-pane inv-grid" id="lab-inv">
             <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
               <div>
-                <div class="eyebrow">Virtusa Consulting Services · 10-Member Agile Team</div>
+                <div class="eyebrow">Browser Recreation · Virtusa Consulting Services (Agile Team)</div>
                 <p style="font-size: 13.5px; color: var(--ink-soft); margin-top: 4px;">
-                  React.js Inventory Management UI prototype — click any status chip to cycle live state transitions.
+                  Plain-JS recreation of the <strong>React.js</strong> Inventory Management UI I contributed to — click any status chip to cycle state transitions.
                 </p>
               </div>
               <button class="btn" id="inv-reset-btn" style="height: 36px;">Reset Stock</button>
@@ -2498,10 +2513,11 @@
             <div class="terminal-body" id="term-body"></div>
             <div class="term-chips">
               <button class="term-chip" data-cmd="whoami">whoami</button>
+              <button class="term-chip" data-cmd="github">github</button>
+              <button class="term-chip" data-cmd="resume">resume</button>
               <button class="term-chip" data-cmd="racketmates">racketmates</button>
               <button class="term-chip" data-cmd="skills">skills</button>
               <button class="term-chip" data-cmd="exp">exp</button>
-              <button class="term-chip" data-cmd="certs">certs</button>
               <button class="term-chip" data-cmd="hire">hire</button>
               <button class="term-chip" data-cmd="rally">rally</button>
             </div>
@@ -2518,9 +2534,9 @@
                 <div class="flip-face">
                   <div>
                     <div class="eyebrow">Direct Channels · Hyderabad, IN</div>
-                    <h3 style="font-family: var(--font-display); font-size: 24px; font-weight: 800; letter-spacing: -0.03em; margin-top: 6px;">Sricharan Vissavajjula</h3>
+                    <h3 style="font-family: var(--font-display); font-size: 22px; font-weight: 800; letter-spacing: -0.03em; margin-top: 4px;">Sricharan Vissavajjula</h3>
                   </div>
-                  <div style="display: flex; flex-direction: column; gap: 8px;">
+                  <div style="display: flex; flex-direction: column; gap: 7px;">
                     <button class="contact-row" id="copy-email" data-cursor="COPY">
                       <span>sricharanvissavajjula@gmail.com</span>
                       <span>COPY</span>
@@ -2529,6 +2545,10 @@
                       <span>+91-8186919646</span>
                       <span>COPY</span>
                     </button>
+                    <a class="contact-row" href="https://github.com/SricharanVissavajjula" target="_blank" rel="noopener noreferrer" data-cursor="CODE">
+                      <span>GitHub · SricharanVissavajjula</span>
+                      <span>↗</span>
+                    </a>
                     <a class="contact-row" href="https://www.linkedin.com/in/sricharan-vissavajjula-b78077189/" target="_blank" rel="noopener noreferrer" data-cursor="OPEN">
                       <span>LinkedIn Profile</span>
                       <span>↗</span>
@@ -2536,6 +2556,10 @@
                     <a class="contact-row" href="https://racketmatesapp.com/" target="_blank" rel="noopener noreferrer" data-cursor="SITE">
                       <span>racketmatesapp.com</span>
                       <span>↗</span>
+                    </a>
+                    <a class="contact-row resume-row" href="./Sricharan_Vissavajjula_Resume.pdf" download="Sricharan_Vissavajjula_Resume.pdf" data-cursor="PDF">
+                      <span>Download Resume (PDF)</span>
+                      <span>↓</span>
                     </a>
                   </div>
                 </div>
@@ -3768,9 +3792,9 @@
          SCENE 04 — INTERACTIVE PROJECTS LAB
          ===================================================================== */
       const labMeta = {
-        bus: { url: 'lab://angular-19/bus-booking-seat-picker', stack: 'Angular · TypeScript' },
-        shop: { url: 'lab://angular-19/fresh-market-ngrx-rxjs', stack: 'NgRx · RxJS · Angular' },
-        inv: { url: 'lab://react/virtusa-inventory-matrix', stack: 'React.js · REST APIs' }
+        bus: { url: 'Browser recreation of my Angular project', stack: 'GitHub ↗' },
+        shop: { url: 'Browser recreation of my Angular / NgRx project', stack: 'GitHub ↗' },
+        inv: { url: 'Browser recreation of my React.js project', stack: 'GitHub ↗' }
       };
       document.querySelectorAll('.lab-tab').forEach((tab) => {
         tab.addEventListener('click', () => {
@@ -4272,8 +4296,10 @@
       }
 
       const termCommands = {
-        help: () => `Available: <span class="ok">whoami</span>, <span class="ok">racketmates</span>, <span class="ok">exp</span>, <span class="ok">skills</span>, <span class="ok">certs</span>, <span class="ok">hire</span>, <span class="ok">theme</span>, <span class="ok">rally</span>, <span class="ok">clear</span>`,
+        help: () => `Available: <span class="ok">whoami</span>, <span class="ok">github</span>, <span class="ok">resume</span>, <span class="ok">racketmates</span>, <span class="ok">exp</span>, <span class="ok">skills</span>, <span class="ok">certs</span>, <span class="ok">hire</span>, <span class="ok">theme</span>, <span class="ok">rally</span>, <span class="ok">clear</span>`,
         whoami: () => `<span class="hi">Sricharan Vissavajjula</span> — Frontend & Android Developer based in Hyderabad, India.\n2+ yrs building native Android (Kotlin/Java) and Angular/React web apps.`,
+        github: () => `GitHub: <span class="ok">github.com/SricharanVissavajjula</span>\nPortfolio repo: sricharan-portfolio`,
+        resume: () => `Starting download: <span class="ok">Sricharan_Vissavajjula_Resume.pdf</span>`,
         racketmates: () => `<span class="ok">Racketmates</span> — Live company project at Prasthana Software Solution.\nAll-in-one racket sports app (Tennis, Pickleball, Padel, Badminton).\nWeb: racketmatesapp.com | Google Play & App Store.`,
         exp: () => `04 Android Dev @ Prasthana (Jul 2025 – Present)\n03 Angular Intern @ Prasthana (Feb–May 2025)\n02 Full Stack Dev @ Suvinfo (Sep 2023 – Aug 2024)\n01 Frontend Intern @ Virtusa (May–Aug 2023)`,
         skills: () => `Mobile: Kotlin, Java, Android Studio, MVVM, Material\nWeb: Angular v14–19, React.js, TypeScript, JS (ES6+), HTML5, CSS3\nState: NgRx, RxJS | Extras: Python, Git, RESTful APIs`,
@@ -4328,6 +4354,12 @@
 
         await typeLine(out, { charDelay: 12, runId: myRun });
 
+        if (cmd === 'resume' && myRun === termRunId) {
+          const a = document.createElement('a');
+          a.href = './Sricharan_Vissavajjula_Resume.pdf';
+          a.download = 'Sricharan_Vissavajjula_Resume.pdf';
+          a.click();
+        }
         if (cmd === 'rally' && myRun === termRunId) {
           setTimeout(() => { goToScene(0, true); setRallyMode(true); }, 420);
         }
@@ -4388,6 +4420,8 @@
         { label: 'Play Fullscreen Rally Mini-Game', hint: 'PLAY', action: () => { goToScene(0, true); setRallyMode(true); } },
         { label: 'Toggle Night Court / Day Court Theme', hint: 'THEME', action: toggleTheme },
         { label: 'Copy Email Address', hint: 'COPY', action: () => copyText('sricharanvissavajjula@gmail.com', 'Email') },
+        { label: 'Download Resume (PDF)', hint: 'PDF', action: () => { const a = document.createElement('a'); a.href = './Sricharan_Vissavajjula_Resume.pdf'; a.download = 'Sricharan_Vissavajjula_Resume.pdf'; a.click(); showToast('Downloading Resume PDF...'); } },
+        { label: 'Open GitHub Profile', hint: '↗', action: () => window.open('https://github.com/SricharanVissavajjula', '_blank', 'noopener') },
         { label: 'Open Racketmates Website', hint: '↗', action: () => window.open('https://racketmatesapp.com/', '_blank', 'noopener') },
         { label: 'Open LinkedIn Profile', hint: '↗', action: () => window.open('https://www.linkedin.com/in/sricharan-vissavajjula-b78077189/', '_blank', 'noopener') }
       ];
