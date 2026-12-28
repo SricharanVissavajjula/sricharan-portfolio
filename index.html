@@ -597,17 +597,20 @@
 
     .hero-name {
       font-family: var(--font-display);
-      font-size: clamp(3rem, 7.6vw, 6.8rem);
+      font-size: clamp(2.5rem, 6.6vw, 5.95rem);
       font-weight: 800;
-      line-height: 0.88;
-      letter-spacing: -0.055em;
+      line-height: 0.93;
+      letter-spacing: -0.04em;
       color: var(--ink);
       margin-top: 14px;
       will-change: transform;
     }
     .hero-name .accent-outline {
+      display: inline-block;
+      margin-top: 0.05em;
+      letter-spacing: 0.025em;
       color: var(--bg);
-      -webkit-text-stroke: 3.5px var(--ink);
+      -webkit-text-stroke: 3px var(--ink);
       paint-order: stroke fill;
       -webkit-font-smoothing: antialiased;
       transition: color 0.3s ease, -webkit-text-stroke-color 0.3s ease;
